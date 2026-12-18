@@ -1,0 +1,815 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=Navy,citecolor=Navy,urlcolor=Accent]{hyperref}
+
+\definecolor{Navy}{HTML}{16324F}
+\definecolor{Accent}{HTML}{1E6091}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\I}{\mathcal{I}}
+\newcommand{\Istab}{\I_{\mathrm{stab}}}
+\newcommand{\Ireg}{\I_{\mathrm{reg}}}
+\newcommand{\Icat}{\I_{\mathrm{cat}}}
+\newcommand{\Iscat}{\I_{\mathrm{stab,cat}}}
+\newcommand{\htens}{h_{\otimes}}
+\newcommand{\hbit}{h_{\otimes}^{(2)}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\Min}{Min}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\wt}{wt}
+
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,showstringspaces=false}
+
+\setlength{\emergencystretch}{2em}
+
+\title{\bfseries Tensor Orthogonalization Entropy of Euclidean Lattices\\[2pt]
+\large Shannon Rates, a Catalytic Phase Transition, Rank-Two Rigidity,\\ and the Honeycomb Problem}
+\author{Jason Gray\thanks{Assisted by OpenAI Astra and Anthropic Claude.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every Euclidean lattice $\Lambda$ with rational Gram matrix contains a sublattice spanned by pairwise orthogonal vectors. Let $\I(\Lambda)$ be the least index of such a sublattice: the volume one must give up to make $\Lambda$ rectangular. We study how this cost behaves under the two operations that make lattices into a semiring, tensor product and orthogonal sum. The \emph{tensor orthogonalization entropy}
+\[
+  \htens(\Lambda) \;=\; \lim_{m\to\infty}\frac{\log \I(\Lambda^{\otimes m})}{m\,r^{m}}\qquad(r=\rk\Lambda)
+\]
+exists by subadditivity. It is the asymptotic price per dimension of rectangularizing tensor powers of $\Lambda$. We prove four groups of results.
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=3pt]
+\item \emph{Entropy equals code rate.} If $\Lambda$ is tensor-multiplicative and contains an orthogonal frame of minimal vectors, then $\I(\Lambda^{\otimes m})=\I(\Lambda)^{m r^{m-1}}$ for every $m$ and $\htens(\Lambda)=\tfrac12\log\gamma(\Lambda)$, where $\gamma$ is the Hermite invariant. For the Construction-A lattice of a $p$-ary $[n,k,d]$ code with $d\ge p^2$ this reads $\htens=\frac{k}{n}\log p$: the tensor entropy is the Shannon rate. In bits per dimension, the Leech lattice has entropy $1$, $E_8$ has $\frac12$, $E_7$ has $\frac37$, $D_{2k}$ has $\frac{k-1}{2k}$, and $D_n^*$ has $\frac1n$. Every nonnegative rational number occurs.
+\item \emph{A catalytic phase transition.} If helper lattices are free, every lattice of finite index can be rectangularized at vanishing relative cost: $\Icat\equiv 0$. If only plain orthogonal axes are free, the catalytic cost of every rational lattice is bounded below by an explicit positive constant. Between these regimes the stabilized and regularized indices are incomparable: $\Istab(A_{2m}^*)\le 2m+1<2^m\le\Ireg(A_{2m}^*)$, while an infinite family of binary lattices $H_p$ has $\I(H_p\oplus H_p)<\I(H_p)^2$ although no helper of any kind lowers $\I(H_p)$.
+\item \emph{Rank-two rigidity.} For every binary lattice with reduced basis angle $\theta$, $\htens\ge\frac14\log(1/\sin^2\theta)$. So a rank-two lattice has zero entropy exactly when it is rectangular. The proof, by \emph{diagonal peeling}, works in every rank.
+\item \emph{The honeycomb problem.} The hexagonal lattice $A_2$ is the first case beyond (1)--(3): no two minimal vectors of any tensor power of $A_2$ are orthogonal. We prove $\I(A_2^{\otimes2})=8$ and $\I(A_2^{\otimes3})=288$ (the second with a short exhaustive computation), and $\I(A_2^{\otimes4})\le 2^{15}3^4$. Hence $0.1037<\hbit(A_2)<0.3335$.
+\end{enumerate}
+The paper is self-contained. All explicit certificates are printed, and a standard-library Python script that checks them, together with the exhaustive search, is listed in Appendix~\ref{app:code}.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Euclidean lattices, orthogonal sublattices, tensor products of lattices, Hermite constant, Construction A, Leech lattice, Kitaoka's theorem, catalysis, regularized invariants, Eisenstein integers.\\
+\textbf{MSC 2020:} 11H06, 11H31, 11H55, 94B05, 15A69, 11E12.
+
+\tableofcontents
+
+%==============================================================================
+\section{Introduction}\label{sec:intro}
+%==============================================================================
+
+\subsection{The object}
+
+A \emph{lattice} in this paper is a free $\Z$-module $\Lambda$ of finite rank $r$ with a positive-definite symmetric bilinear form $\ip{\cdot}{\cdot}$. It is determined up to isometry by a Gram matrix $G\in\R^{r\times r}$. An \emph{orthogonal sublattice} is a sublattice $W=\Z w_1\oplus\dots\oplus\Z w_r$ of full rank with $\ip{w_i}{w_j}=0$ for $i\ne j$. In coordinates, the columns of an integer matrix $U$ with $\det U\ne0$ span an orthogonal sublattice exactly when $U^{\mathsf T}GU$ is diagonal, and then $[\Lambda:W]=|\det U|$. The \emph{orthogonalization index} is
+\[
+  \I(\Lambda)\;=\;\min\bigl\{[\Lambda:W] : W\subseteq\Lambda \text{ an orthogonal sublattice}\bigr\}\in\Z_{\ge1}\cup\{\infty\}.
+\]
+It equals $1$ exactly when $\Lambda$ has an orthogonal basis. For a lattice with rational Gram matrix it is finite (Lemma~\ref{lem:finite}). Orthogonal sublattices and their indices are classical in the theory of trellis decoding of lattices, where $\I$ governs trellis complexity and the inequality of Lemma~\ref{lem:volume} is used to compare trellis complexity with coding gain~\cite{Forney94,TarokhBlake96,TarokhVardy97,BanihashemiBlake98}.
+
+This paper is about what happens to $\I$ when lattices are combined. Isometry classes of lattices form a commutative semiring under orthogonal sum $\oplus$ and tensor product $\otimes$ (the Kronecker product of Gram matrices). Both operations are submultiplicative for $\I$:
+\[
+  \I(X\oplus Y)\le\I(X)\,\I(Y),\qquad \I(X\otimes Y)\le\I(X)^{\rk Y}\,\I(Y)^{\rk X}.
+\]
+Each inequality has a regularized version, and the two regularizations behave very differently.
+
+\begin{definition}[Tensor orthogonalization entropy]\label{def:intro-h}
+For a lattice $\Lambda$ of rank $r$ with $\I(\Lambda)<\infty$,
+\[
+  \htens(\Lambda)\;=\;\lim_{m\to\infty}\frac{\log\I(\Lambda^{\otimes m})}{m\,r^m}\;=\;\inf_{m\ge1}\frac{\log\I(\Lambda^{\otimes m})}{m\,r^m}.
+\]
+The limit exists by Fekete's lemma (Proposition~\ref{prop:h-basic}). We write $\hbit$ when logarithms are taken to base $2$ (``bits per dimension'').
+\end{definition}
+
+The normalization is natural: $\Lambda^{\otimes m}$ has rank $r^m$, and its determinant is $\det(\Lambda)^{m r^{m-1}}$, so $\log\det(\Lambda^{\otimes m})/(m r^m)=\log\det(\Lambda)/r$ is constant in $m$. The entropy measures orthogonalization cost on the same per-dimension scale.
+
+For orthogonal sums we use four quantities (Section~\ref{sec:catalysis}): the stabilized index $\Istab(\Lambda)=\inf_D\I(\Lambda\oplus D)$ over orthogonal ``plain axes'' $D$; the regularized index $\Ireg(\Lambda)=\lim_k\I(\Lambda^{\oplus k})^{1/k}$; the catalytic index $\Icat(\Lambda)=\inf_Y\I(\Lambda\oplus Y)/\I(Y)$ over helper lattices $Y$; and its stabilized version $\Iscat$. Together with $\I$ these form a \emph{stabilization diamond} of inequalities (Proposition~\ref{prop:diamond}).
+
+\subsection{Main results}
+
+\begin{maintheorem}[Entropy of frame lattices and the Shannon rate; Sections~\ref{sec:frame} and~\ref{sec:codes}]\label{thm:A}
+Call $\Lambda$ \emph{tensor-multiplicative} if $\lambda_1(L\otimes\Lambda)=\lambda_1(L)\lambda_1(\Lambda)$ for every lattice $L$, and say it has a \emph{minimal frame} if it contains $r$ pairwise orthogonal vectors of norm $\lambda_1(\Lambda)$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+\item If $\Lambda$ is tensor-multiplicative with a minimal frame, then for every $m\ge1$
+\[
+  \I(\Lambda^{\otimes m})=\I(\Lambda)^{m r^{m-1}}=\Bigl(\frac{\lambda_1(\Lambda)^r}{\det\Lambda}\Bigr)^{m r^{m-1}/2},
+  \qquad
+  \htens(\Lambda)=\tfrac12\log\gamma(\Lambda),\quad \gamma(\Lambda)=\frac{\lambda_1(\Lambda)}{(\det\Lambda)^{1/r}}.
+\]
+On this class $\htens$ is additive under $\otimes$, and plain axes and extra copies do not lower the index: $\Istab=\Ireg=\I$.
+\item Let $p$ be prime and $C\subseteq\F_p^n$ a linear $[n,k,d]$ code with $d\ge p^2$. Its Construction-A lattice $\Lambda_C=\{x\in\Z^n:x\bmod p\in C\}$ is tensor-multiplicative with a minimal frame, and
+\[
+  \I(\Lambda_C^{\otimes m})=p^{\,k m n^{m-1}}\quad(m\ge1),\qquad \htens(\Lambda_C)=\frac{k}{n}\log p.
+\]
+If also $d(C^\perp)\ge p^2$, then $\htens(\Lambda_C)+\htens(\Lambda_C^*)=\log p$.
+\item $\hbit(\Lambda_{24})=1$, $\hbit(E_8)=\frac12$, $\hbit(E_7)=\frac37$, $\hbit(D_{2k})=\frac{k-1}{2k}$, $\hbit(D_n^*)=\frac1n$ $(n\ge4)$, and $\hbit(\Z^n)=0$.
+\item Every nonnegative rational number is $\hbit(\Lambda)$ for some lattice $\Lambda$.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[The catalytic phase transition; Section~\ref{sec:catalysis}]\label{thm:B}
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+\item \emph{(Bare annihilation.)} If $\Lambda\ne0$ has $\I(\Lambda)<\infty$, then $\Icat(\Lambda)=0$.
+\item \emph{(Positivity once plain axes are free.)} If $\Lambda$ has a rational Gram matrix up to scaling, then $\Iscat(\Lambda)>0$. Explicitly, if $c\Lambda$ is isometric to a sublattice of $\Z^N$ with orthogonal complement $M$, then $\Iscat(\Lambda)\ge\bigl([\Z^N:c\Lambda\oplus M]\,\I(M)\bigr)^{-1}$.
+\item \emph{(Copies versus axes.)} Let $P_n=(n+1)I_n-J_n$, a Gram matrix of a rescaled $A_n^*$. For $m\ge3$,
+\[
+  \Istab(P_{2m})\le 2m+1<2^m\le\Ireg(P_{2m}).
+\]
+For the binary lattices $H_p$ of Theorem~\ref{thm:Hp} $(p\ge1)$, with $S_p=4p^2+4p+5$,
+\[
+  \Ireg(H_p)\le\sqrt{S_p}<\sqrt{2S_p-1}\le\I(H_p)=\Istab(H_p)=\inf_Y\I(H_p\oplus Y).
+\]
+So $\Istab$ and $\Ireg$ are incomparable. A rank-two lattice is never helped by any helper lattice, yet two copies of $H_p$ are cheaper together than apart.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Rank-two zero-entropy rigidity; Section~\ref{sec:rigidity}]\label{thm:C}
+Let $\Lambda$ be a binary lattice with reduced Gram matrix $\bigl(\begin{smallmatrix}a&b\\b&c\end{smallmatrix}\bigr)$, $2|b|\le a\le c$, and $\I(\Lambda)<\infty$. Every orthogonal sublattice of $\Lambda^{\otimes m}$ has index $\Delta$ with
+\[
+  \frac{\log\Delta}{m\,2^m}\;\ge\;\frac14\log\frac{ac}{ac-b^2}\;=\;\frac14\log\frac{1}{\sin^2\theta},
+\]
+where $\theta\in[\pi/3,\pi/2]$ is the angle of the reduced basis. Hence $\htens(\Lambda)=0$ if and only if $\Lambda$ is rectangular. The same \emph{diagonal-peeling} argument gives the floor $\htens(G)\ge\frac{1}{2r}\log\bigl(\prod_iG_{ii}/\det G\bigr)>0$ for every non-diagonal rational Gram matrix $G$ of rank $r\le43$ with $\sum_{j\ne i}|G_{ij}|\le\frac12\min_kG_{kk}$ for all $i$.
+\end{maintheorem}
+
+\begin{maintheorem}[The honeycomb lattice; Section~\ref{sec:A2}]\label{thm:D}
+Let $A_2$ be the hexagonal lattice, with Gram matrix $\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+\item $\lambda_1(A_2^{\otimes m})=2^m$, every minimal vector of $A_2^{\otimes m}$ is a pure tensor, and no two minimal vectors are orthogonal.
+\item $\I(A_2)=2$, $\I(A_2^{\otimes2})=8$, $\I(A_2^{\otimes3})=288$, and $\I(A_2^{\otimes4})\le2^{15}\cdot3^4$. The lower bound $\I(A_2^{\otimes3})\ge64$ has a short hand proof. The equality $\I(A_2^{\otimes3})=288$ uses an exhaustive computer search.
+\item $\displaystyle 0.10375<\frac{2-\log_23}{4}\;\le\;\hbit(A_2)\;\le\;\frac{15+4\log_23}{64}\approx0.33344.$
+\end{enumerate}
+\end{maintheorem}
+
+\subsection{Why the object is interesting}
+
+\paragraph{A regularized invariant that can be computed.} Regularizing over tensor powers produces some of the most important and least computable invariants in mathematics: the Shannon capacity of a graph~\cite{Shannon56,Lovasz79}, asymptotic tensor rank and Strassen's asymptotic spectrum~\cite{Strassen88}, and entanglement costs in quantum information. The tensor orthogonalization entropy is the analogous regularization for lattices. Unlike most of its cousins, it can be computed exactly on a large class: Theorem~\ref{thm:A} evaluates it in closed form for every tensor-multiplicative lattice with a minimal frame, including the most important lattices in coding theory.
+
+\paragraph{A new meaning for the Hermite invariant and the code rate.} On that class, $\htens=\frac12\log\gamma$. The Hermite invariant, which measures packing density, is therefore also the asymptotic per-dimension cost of rectangularizing tensor powers. For Construction-A lattices it coincides with the information rate of the code. A lattice ``stores'' $\htens$ bits per dimension, and that storage is exactly what an orthogonal frame cannot capture: $\Z^n$ stores nothing, $E_8$ half a bit, the Leech lattice one bit. Since $\gamma\le\gamma_r$ (the Hermite constant), $E_8$ and $\Lambda_{24}$ maximize the entropy among frame lattices in their dimensions (Remark~\ref{rem:hermite-ceiling}).
+
+\paragraph{Catalysis depends on bookkeeping.} Theorem~\ref{thm:B} says the catalytic theory is trivial or non-trivial depending on one convention: whether plain orthogonal axes count as free. With free helpers, the family $A_{2m}^*$ acts like an embezzling resource in the sense of van Dam and Hayden~\cite{vanDamHayden03}. Its cost $2^m$ can be discharged almost completely by borrowing a single orthogonal axis, so the relative cost of anything can be pushed to zero. Once axes are free, positivity returns for every rational lattice. This is the same structural lesson as in catalytic quantum resource theories~\cite{JonathanPlenio99}: a catalytic order is meaningful only after quotienting by the resources that are free. Here the dichotomy is proved, with explicit witnesses on both sides.
+
+\paragraph{Entropy sees angles, not only volumes.} The classical floor $\frac12\log\gamma$ is useless for elongated lattices, because $\gamma$ can be small even when the basis angle is far from $\pi/2$. Theorem~\ref{thm:C} replaces volume by angle in rank two, and diagonal peeling does the same in higher rank. The entropy vanishes exactly on rectangular binary lattices.
+
+\paragraph{A clean open problem.} The hexagonal lattice is tensor-multiplicative but has no orthogonal pair of minimal vectors at any tensor level, so none of the closed-form methods apply. Determining $\hbit(A_2)$ involves Eisenstein arithmetic, Walsh--Hadamard structure on $\{0,1\}^m$, and clique problems in tensor powers. It is the simplest unresolved case and the crown-jewel question of this subject (Section~\ref{sec:open}).
+
+\subsection{Relation to earlier work}
+
+The static index $\I$, the volume floor (Lemma~\ref{lem:volume}), and the even-lattice parity bound are classical in trellis-decoding theory~\cite{Forney94,TarokhBlake96,TarokhVardy97,BanihashemiBlake98}. Kitaoka's theorem on minima of tensor products~\cite{Kitaoka93} and standard facts on Construction A, root lattices, and the Leech lattice~\cite{ConwaySloane99,Ebeling13} are used as cited. The regularizations $\htens$, $\Ireg$, $\Icat$, and $\Iscat$, and Theorems~\ref{thm:A}--\ref{thm:D}, are new.
+
+\subsection{Conventions}
+
+``Lattice'' means a positive-definite lattice of positive rank (except that the zero lattice $Y=0$, with $\I(0)=1$, is allowed as a helper in Definition~\ref{def:cat}); $\nm{x}^2=\ip xx$ is the \emph{norm}; $\lambda_1(\Lambda)$ is the minimum norm of a nonzero vector; $\Min(\Lambda)$ is the set of vectors of norm $\lambda_1$; $\det\Lambda=\det G$. For $c>0$, $c\Lambda$ denotes $\Lambda$ with form multiplied by $c^2$. $\Z^N$ is the standard lattice, $\langle c\rangle$ the rank-one lattice with Gram matrix $(c)$, and a \emph{plain-axis lattice} is an orthogonal sum $\langle c_1\rangle\oplus\dots\oplus\langle c_k\rangle$ ($k\ge0$). Indices of tensor powers are written as maps $\alpha:[m]\to[r]$, or as words in $[r]^m$.
+
+%==============================================================================
+\section{Orthogonal sublattices}\label{sec:basics}
+%==============================================================================
+
+\begin{lemma}[Determinant identity]\label{lem:det}
+If $W=\bigoplus_i\Z w_i$ is an orthogonal sublattice of $\Lambda$ of index $\Delta$, then $\Delta^2\det\Lambda=\prod_{i=1}^r\nm{w_i}^2$.
+\end{lemma}
+\begin{proof}
+With $U$ the coordinate matrix of the $w_i$, $\det(U^{\mathsf T}GU)=(\det U)^2\det G$ and $U^{\mathsf T}GU=\diag(\nm{w_i}^2)$.
+\end{proof}
+
+\begin{lemma}[Finiteness]\label{lem:finite}
+If some rescaling of $\Lambda$ has a rational Gram matrix, then $\I(\Lambda)<\infty$.
+\end{lemma}
+\begin{proof}
+Gram--Schmidt over $\Q$ applied to a basis gives pairwise orthogonal vectors $w_i=\sum_jq_{ij}e_j$ with $q_{ij}\in\Q$ and $q_{ii}=1$. Multiplying each $w_i$ by a common denominator of its coefficients gives an orthogonal sublattice of full rank.
+\end{proof}
+
+\begin{lemma}[Elementary laws]\label{lem:laws}
+For lattices $X$ and $Y$ of ranks $r$ and $s$ and every $c>0$:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $\I(cX)=\I(X)$;
+\item $\I(X\oplus Y)\le\I(X)\I(Y)$;
+\item $\I(X\otimes Y)\le\I(X)^s\,\I(Y)^r$, and $\det(X\otimes Y)=\det(X)^s\det(Y)^r$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Orthogonality and indices do not see the scale. (b) A direct sum of orthogonal sublattices is orthogonal. (c) If $U^{\mathsf T}G_XU$ and $V^{\mathsf T}G_YV$ are diagonal, then $(U\otimes V)^{\mathsf T}(G_X\otimes G_Y)(U\otimes V)=(U^{\mathsf T}G_XU)\otimes(V^{\mathsf T}G_YV)$ is diagonal, and $\det(A\otimes B)=\det(A)^{s}\det(B)^{r}$ for $A\in\R^{r\times r}$, $B\in\R^{s\times s}$.
+\end{proof}
+
+\begin{lemma}[Matching lemma]\label{lem:matching}
+If $U\in\Z^{N\times N}$ has $\det U\ne0$, there is a bijection $\sigma$ from columns to rows with $U_{\sigma(\beta),\beta}\ne0$ for every column $\beta$.
+\end{lemma}
+\begin{proof}
+Some term of the Leibniz expansion of $\det U$ is nonzero.
+\end{proof}
+
+\begin{lemma}[Volume floor]\label{lem:volume}
+Every orthogonal sublattice $W$ of $\Lambda$ satisfies $[\Lambda:W]^2\ge\lambda_1(\Lambda)^r/\det\Lambda$. Equality holds exactly when $W$ is spanned by vectors of norm $\lambda_1(\Lambda)$. More generally, if $\Lambda=\Lambda_0\oplus D$ with $\rk\Lambda_0=s$ and $D=\langle c_1\rangle\oplus\dots\oplus\langle c_k\rangle$ a plain-axis lattice, then every orthogonal sublattice of $\Lambda_0\oplus D$ has index $\Delta$ with
+\[
+  \Delta^2\;\ge\;\frac{\lambda_1(\Lambda_0)^s}{\det\Lambda_0}.
+\]
+\end{lemma}
+\begin{proof}
+The first statement is Lemma~\ref{lem:det} with $\nm{w_i}^2\ge\lambda_1$. For the second, use coordinates adapted to $\Lambda_0\oplus D$ and match the basis vectors $u_\beta$ of the sublattice to coordinates by Lemma~\ref{lem:matching}. A vector matched to the $j$-th axis has a nonzero integer coefficient on it, so $\nm{u_\beta}^2\ge c_j$. A vector matched to a coordinate of $\Lambda_0$ has nonzero $\Lambda_0$-component, so $\nm{u_\beta}^2\ge\lambda_1(\Lambda_0)$. Hence $\prod_\beta\nm{u_\beta}^2\ge\lambda_1(\Lambda_0)^s\prod_jc_j$, and Lemma~\ref{lem:det} with $\det(\Lambda_0\oplus D)=\det\Lambda_0\prod_jc_j$ gives the claim.
+\end{proof}
+
+\begin{lemma}[Parity floor]\label{lem:parity}
+Let $\Lambda$ be an even lattice (all norms even integers) of rank $n$ with odd determinant. Then $2^{\lceil n/2\rceil}$ divides the index of every orthogonal sublattice. In particular $\I(\Lambda^{\oplus k})\ge2^{\lceil kn/2\rceil}$ for all $k\ge1$.
+\end{lemma}
+\begin{proof}
+All $\nm{w_i}^2$ are even, so $2^n\mid\prod_i\nm{w_i}^2=\Delta^2\det\Lambda$. Since $\det\Lambda$ is odd, $2^n\mid\Delta^2$. The direct sum $\Lambda^{\oplus k}$ is again even with odd determinant.
+\end{proof}
+
+%==============================================================================
+\section{Tensor entropy and the Hermite--frame formula}\label{sec:frame}
+%==============================================================================
+
+\begin{proposition}[Existence and basic laws]\label{prop:h-basic}
+Let $X$, $Y$ be lattices of ranks $r$, $s$ with finite index.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item The limit defining $\htens(X)$ exists, equals the infimum, and $0\le\htens(X)\le\frac1r\log\I(X)$.
+\item $\htens(cX)=\htens(X)$, and $\htens(X)=0$ if $X$ is orthogonal.
+\item $\htens(X^{\otimes j})=j\,\htens(X)$ for every $j\ge1$.
+\item $\htens(X\otimes Y)\le\htens(X)+\htens(Y)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Put $a_m=\log\I(X^{\otimes m})/r^m$, which is finite by Lemma~\ref{lem:laws}(c). Since $X^{\otimes(m+n)}=X^{\otimes m}\otimes X^{\otimes n}$, the same lemma gives $\I(X^{\otimes(m+n)})\le\I(X^{\otimes m})^{r^n}\I(X^{\otimes n})^{r^m}$, that is, $a_{m+n}\le a_m+a_n$. Fekete's lemma~\cite{Fekete23} gives $a_m/m\to\inf_ma_m/m$. The bounds follow from $a_m\ge0$ and $a_1=\log\I(X)/r$.
+(b) This follows from Lemma~\ref{lem:laws}(a), and $\I(X^{\otimes m})=1$ if $X$ is orthogonal.
+(c) The sequence for $X^{\otimes j}$ is $\log\I(X^{\otimes jm})/(m r^{jm})=j\cdot\log\I(X^{\otimes jm})/(jm\,r^{jm})$, a subsequence of the one for $X$, multiplied by $j$.
+(d) $(X\otimes Y)^{\otimes m}\cong X^{\otimes m}\otimes Y^{\otimes m}$, so $\I((X\otimes Y)^{\otimes m})\le\I(X^{\otimes m})^{s^m}\I(Y^{\otimes m})^{r^m}$. Divide the logarithm by $m(rs)^m$.
+\end{proof}
+
+\begin{definition}\label{def:TM}
+A lattice $\Lambda$ is \emph{tensor-multiplicative} if $\lambda_1(L\otimes\Lambda)=\lambda_1(L)\,\lambda_1(\Lambda)$ for every lattice $L$. It has a \emph{minimal frame} if it contains $r=\rk\Lambda$ pairwise orthogonal vectors of norm $\lambda_1(\Lambda)$. Let $\mathcal F$ be the class of tensor-multiplicative lattices with a minimal frame.
+\end{definition}
+
+The inequality $\lambda_1(L\otimes\Lambda)\le\lambda_1(L)\lambda_1(\Lambda)$ always holds, witnessed by pure tensors $v\otimes w$. Tensor-multiplicativity fails in general: Steinberg's examples in dimension $292$ have $\lambda_1(L\otimes L^*)<\lambda_1(L)\lambda_1(L^*)$~\cite[Ch.~II, \S9]{MilnorHusemoller73}. It holds in small rank by a theorem of Kitaoka.
+
+\begin{theorem}[Kitaoka~{\cite[Theorem~7.1.1]{Kitaoka93}}]\label{thm:kitaoka}
+If $\rk\Lambda\le43$, then $\lambda_1(L\otimes\Lambda)=\lambda_1(L)\lambda_1(\Lambda)$ for every lattice $L$.
+\end{theorem}
+
+We need only two elementary cases of tensor-multiplicativity, which we prove directly: binary lattices (Lemma~\ref{lem:binaryTM}) and Construction-A lattices (Lemma~\ref{lem:lift}). Kitaoka's theorem is used only for the Leech lattice, and for the higher-rank peeling bound in Corollary~\ref{cor:dominant}.
+
+\begin{lemma}\label{lem:TMclosure}
+If $X$ and $Y$ are tensor-multiplicative, so is $X\otimes Y$. If $X\in\mathcal F$ and $Y\in\mathcal F$, then $X\otimes Y\in\mathcal F$. If $\Lambda$ is tensor-multiplicative, then $\lambda_1(\Lambda^{\otimes m})=\lambda_1(\Lambda)^m$.
+\end{lemma}
+\begin{proof}
+$\lambda_1(L\otimes X\otimes Y)=\lambda_1(L\otimes X)\lambda_1(Y)=\lambda_1(L)\lambda_1(X)\lambda_1(Y)$, and $\lambda_1(X\otimes Y)=\lambda_1(X)\lambda_1(Y)$ (take $L=\Z$). Tensor products of orthogonal frames are orthogonal frames, and their vectors have norm $\lambda_1(X)\lambda_1(Y)=\lambda_1(X\otimes Y)$. The last statement follows by induction.
+\end{proof}
+
+\begin{proposition}[Entropy floor for tensor-multiplicative lattices]\label{prop:floor}
+If $\Lambda$ is tensor-multiplicative with $\I(\Lambda)<\infty$, then every orthogonal sublattice of $\Lambda^{\otimes m}$ has index at least $(\lambda_1(\Lambda)^r/\det\Lambda)^{m r^{m-1}/2}$, and so $\htens(\Lambda)\ge\frac12\log\gamma(\Lambda)$.
+\end{proposition}
+\begin{proof}
+Apply Lemma~\ref{lem:volume} to $\Lambda^{\otimes m}$, using $\lambda_1(\Lambda^{\otimes m})=\lambda_1^m$ (Lemma~\ref{lem:TMclosure}) and $\det(\Lambda^{\otimes m})=\det(\Lambda)^{m r^{m-1}}$ (Lemma~\ref{lem:laws}(c), by induction). Then $\Delta^2\ge\lambda_1^{m r^m}/\det^{m r^{m-1}}$. Taking $\log/(m r^m)$ gives $\frac12\log\lambda_1-\frac1{2r}\log\det=\frac12\log\gamma$.
+\end{proof}
+
+\begin{theorem}[Hermite--frame formula]\label{thm:frame}
+Let $\Lambda\in\mathcal F$ have rank $r$. For every $m\ge1$,
+\[
+  \I(\Lambda^{\otimes m})\;=\;\I(\Lambda)^{m r^{m-1}}\;=\;\Bigl(\frac{\lambda_1(\Lambda)^r}{\det\Lambda}\Bigr)^{m r^{m-1}/2},
+  \qquad
+  \htens(\Lambda)=\tfrac12\log\gamma(\Lambda)=\frac1r\log\I(\Lambda).
+\]
+Moreover $\gamma(X\otimes Y)=\gamma(X)\gamma(Y)$ for all $X,Y\in\mathcal F$, so $\htens$ is additive on $\mathcal F$: $\htens(X\otimes Y)=\htens(X)+\htens(Y)$.
+\end{theorem}
+\begin{proof}
+A minimal frame spans an orthogonal sublattice of index $(\lambda_1^r/\det)^{1/2}$ (Lemma~\ref{lem:det}), which is the volume floor, so $\I(\Lambda)=(\lambda_1^r/\det)^{1/2}$. Its $m$-th tensor power is an orthogonal sublattice of $\Lambda^{\otimes m}$ of index $\I(\Lambda)^{m r^{m-1}}$ (Lemma~\ref{lem:laws}(c)). By Proposition~\ref{prop:floor} this equals the lower bound. For multiplicativity of $\gamma$: $\lambda_1(X\otimes Y)=\lambda_1(X)\lambda_1(Y)$ on $\mathcal F$, and $\det(X\otimes Y)^{1/(rs)}=\det(X)^{1/r}\det(Y)^{1/s}$. Additivity follows since $X\otimes Y\in\mathcal F$ by Lemma~\ref{lem:TMclosure}.
+\end{proof}
+
+\begin{lemma}[Binary lattices are tensor-multiplicative]\label{lem:binaryTM}
+Let $B$ have Gram matrix $\bigl(\begin{smallmatrix}a&b\\b&c\end{smallmatrix}\bigr)$ with $2|b|\le a\le c$. For every lattice $L$ and $(x,y)\in L^2=L\otimes B$, writing $q(x)=\nm x^2$ and assuming $b\ge0$,
+\[
+  \nm{x\otimes e_1+y\otimes e_2}^2\;=\;(a-b)\,q(x)+(c-b)\,q(y)+b\,q(x+y)\;\ge\;a\,\lambda_1(L)\quad\text{if }(x,y)\ne0.
+\]
+Hence $\lambda_1(B)=a$ and $B$ is tensor-multiplicative.
+\end{lemma}
+\begin{proof}
+The identity is $aq(x)+2b\ip xy+cq(y)$ rewritten with $2\ip xy=q(x+y)-q(x)-q(y)$. If $x,y\ne0$, the right side is at least $(a-b+c-b)\lambda_1(L)\ge a\lambda_1(L)$, because $c\ge a\ge2b$. If $y=0$ it equals $a\,q(x)$, and if $x=0$ it equals $c\,q(y)\ge a\,q(y)$. If $b<0$, replace $e_2$ by $-e_2$. Taking $L=\Z$ gives $\lambda_1(B)=a$.
+\end{proof}
+
+\begin{remark}\label{rem:rank2frame}
+A binary lattice with a minimal frame is rectangular. Indeed, if $u\perp v$ both have norm $\lambda_1$, every point of $\Lambda$ inside the square they span, other than the corners, would be closer than $\sqrt{\lambda_1}$ to a corner. So in rank two, Theorem~\ref{thm:frame} gives only $\htens=0$, and every non-rectangular binary lattice lies outside $\mathcal F$. Section~\ref{sec:rigidity} gives the substitute.
+\end{remark}
+
+%==============================================================================
+\section{Codes: entropy equals Shannon rate}\label{sec:codes}
+%==============================================================================
+
+Let $p$ be prime and $C\subseteq\F_p^n$ a linear code of dimension $k$ and minimum distance $d$ (with $d=\infty$ if $C=0$). Its Construction-A lattice is $\Lambda_C=\{x\in\Z^n:x\bmod p\in C\}$ with the standard inner product. It contains $p\Z^n$, with $[\Z^n:\Lambda_C]=p^{n-k}$, $[\Lambda_C:p\Z^n]=p^k$, and $\det\Lambda_C=p^{2(n-k)}$.
+
+\begin{lemma}[Lifting lemma]\label{lem:lift}
+If $d\ge p^2$, then for every lattice $L$, $\lambda_1(L\otimes\Lambda_C)=p^2\lambda_1(L)$. In particular $\lambda_1(\Lambda_C)=p^2$, $\Lambda_C$ is tensor-multiplicative, and $\{pe_1,\dots,pe_n\}$ is a minimal frame, so $\Lambda_C\in\mathcal F$.
+\end{lemma}
+\begin{proof}
+Since $L$ is free, tensoring $0\to\Lambda_C\to\Z^n\to\F_p^n/C\to0$ with $L$ stays exact. So $L\otimes\Lambda_C$ is the set of $w=(w_1,\dots,w_n)\in L^n$ whose reduction $\bar w\in(L/pL)^n=\F_p^n\otimes V$, $V=L/pL$, lies in $C\otimes V$. Its norm is $\sum_i\nm{w_i}^2$. Let $w\ne0$. If every $w_i\in pL$, some $w_i=py$ with $y\ne0$, so the norm is at least $p^2\lambda_1(L)$. Otherwise $\bar w\ne0$. Choose a linear form $\varphi:V\to\F_p$ with $(\mathrm{id}\otimes\varphi)(\bar w)=(\varphi(\bar w_i))_i\ne0$. This vector lies in $C$, so it has at least $d$ nonzero coordinates. For each such $i$, $\bar w_i\ne0$, so $w_i\ne0$ and $\nm{w_i}^2\ge\lambda_1(L)$. The norm is therefore at least $d\lambda_1(L)\ge p^2\lambda_1(L)$. Equality is attained by $v\otimes pe_1$ with $v\in\Min(L)$.
+\end{proof}
+
+\begin{theorem}[Entropy equals rate]\label{thm:rate}
+If $d\ge p^2$, then $\I(\Lambda_C^{\otimes m})=p^{\,k\,m\,n^{m-1}}$ for every $m\ge1$, and $\htens(\Lambda_C)=\frac kn\log p$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:lift} and Theorem~\ref{thm:frame}, $\I(\Lambda_C)=(p^{2n}/p^{2(n-k)})^{1/2}=p^k$ and $\htens=\frac1n\log p^k$.
+\end{proof}
+
+\begin{corollary}[Dual conservation]\label{cor:dual}
+If $d(C)\ge p^2$ and $d(C^\perp)\ge p^2$, then $\htens(\Lambda_C)+\htens(\Lambda_C^*)=\log p$.
+\end{corollary}
+\begin{proof}
+$\Lambda_C^*=\frac1p\Lambda_{C^\perp}$. Since $p\Z^n\subseteq\Lambda_C$, every $y\in\Lambda_C^*$ lies in $\frac1p\Z^n$. Writing $y=z/p$, the condition $\ip{y}{\tilde c}\in\Z$ for all lifts $\tilde c$ of codewords says $z\bmod p\in C^\perp$, and conversely. By scale invariance and Theorem~\ref{thm:rate}, $\htens(\Lambda_C^*)=\frac{n-k}{n}\log p$.
+\end{proof}
+
+\begin{corollary}[Additivity and the rational spectrum]\label{cor:spectrum}
+For codes $C_i\subseteq\F_{p_i}^{n_i}$ of dimension $k_i$ with $d(C_i)\ge p_i^2$ $(i=1,2)$,
+\[
+  \htens(\Lambda_{C_1}\otimes\Lambda_{C_2})=\frac{k_1}{n_1}\log p_1+\frac{k_2}{n_2}\log p_2 .
+\]
+Every nonnegative rational number is the value of $\hbit$ on a tensor power of a binary Construction-A lattice.
+\end{corollary}
+\begin{proof}
+The first statement is Theorem~\ref{thm:frame} with Theorem~\ref{thm:rate}. For the second, let $u/v\in[0,1)\cap\Q$. For $t\ge3$, shortening the extended Hamming code $[2^t,2^t-t-1,4]_2$ at $s<2^t-t-1$ positions gives a $[2^t-s,\,2^t-t-1-s,\,\ge4]_2$ code. Take $n=vN$ and $2^{t-1}<n\le2^t$. For $N$ large, $uN\le n-t-1$, and any subcode of dimension $uN$ is an $[n,uN,\ge4]_2$ code of rate $u/v$. Its lattice has $\hbit=u/v$. For an arbitrary $q\in\Q_{\ge0}$ pick an integer $j>q$, realize $q/j\in[0,1)$ as above, and use $\hbit(\Lambda^{\otimes j})=j\,\hbit(\Lambda)$.
+\end{proof}
+
+\begin{theorem}[Classical lattices]\label{thm:classical}
+In bits per dimension:
+\[
+  \begin{array}{lcccccc}
+  \toprule
+  \Lambda & \Z^n & D_n^*\ (n\ge4) & D_{2k}\ (k\ge1) & E_7 & E_8 & \Lambda_{24}\\
+  \midrule
+  \hbit(\Lambda) & 0 & 1/n & (k-1)/(2k) & 3/7 & 1/2 & 1\\
+  \I(\Lambda) & 1 & 2 & 2^{k-1} & 8 & 16 & 2^{24}\\
+  \bottomrule
+  \end{array}
+\]
+and $\I(\Lambda^{\otimes m})=\I(\Lambda)^{m r^{m-1}}$ for all $m$ in each case.
+\end{theorem}
+\begin{proof}
+Each lattice lies in $\mathcal F$, so Theorem~\ref{thm:frame} applies.
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item $D_n^*\cong\frac12\Lambda_{\mathrm{Rep}_n}$, with $\mathrm{Rep}_n$ the binary repetition code $[n,1,n]$ and $n\ge4=2^2$. Rate $1/n$.
+\item $E_8\cong\frac1{\sqrt2}\Lambda_{H_8}$ for the extended Hamming code $[8,4,4]_2$. That lattice is even and unimodular of rank $8$~\cite[Ch.~7]{ConwaySloane99}. Rate $1/2$.
+\item $E_7$ is the orthogonal complement of a root in $E_8$. In the model above, the complement of $\sqrt2e_8$ is $\frac1{\sqrt2}\Lambda_{S_7}$ for the shortened code $S_7=\{c\in H_8:c_8=0\}$ punctured at $8$, a $[7,3,4]_2$ code. Rate $3/7$.
+\item $D_n=\{x\in\Z^n:\sum x_i\text{ even}\}$. For any $L$, $L\otimes D_n=\{w\in L^n:\sum w_i\in2L\}$, by the same exactness argument as in Lemma~\ref{lem:lift}. A nonzero $w$ with one nonzero coordinate has that coordinate in $2L\setminus0$, giving norm at least $4\lambda_1(L)$. Otherwise the norm is at least $2\lambda_1(L)$. So $D_n$ is tensor-multiplicative with $\lambda_1=2$. For $n=2k$, the roots $e_{2j-1}\pm e_{2j}$ form a minimal frame, and $\det D_{2k}=4$, giving $\hbit=\frac12\log_2(2/4^{1/(2k)})=\frac{k-1}{2k}$.
+\item $\Lambda_{24}$ (normalized with $\det=1$, $\lambda_1=4$) is tensor-multiplicative by Theorem~\ref{thm:kitaoka}. In the standard coordinates of $\sqrt8\Lambda_{24}\subset\Z^{24}$, all $(\pm4,\pm4,0^{22})$ are minimal vectors, so $4e_{2j-1}\pm4e_{2j}$ $(1\le j\le12)$ is a minimal frame~\cite[Ch.~4, \S11]{ConwaySloane99}. Thus $\hbit=\frac12\log_24=1$ and $\I=4^{12}=2^{24}$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Hermite ceiling]\label{rem:hermite-ceiling}
+On $\mathcal F$, $\htens(\Lambda)=\frac12\log\gamma(\Lambda)\le\frac12\log\gamma_r$, where $\gamma_r$ is Hermite's constant. Since $\gamma_8=2$~\cite{Blichfeldt35} and $\gamma_{24}=4$~\cite{CohnKumar09}, the lattices $E_8$ and $\Lambda_{24}$ have the largest entropy in $\mathcal F$ in their dimensions. On the frame class, tensor entropy is half the log of the packing quality.
+\end{remark}
+
+%==============================================================================
+\section{The catalytic phase transition}\label{sec:catalysis}
+%==============================================================================
+
+\begin{definition}\label{def:cat}
+For a lattice $\Lambda$ with $\I(\Lambda)<\infty$:
+\begin{align*}
+  \Istab(\Lambda)&=\inf_D\I(\Lambda\oplus D)\quad(D\text{ ranging over plain-axis lattices}),\\
+  \Ireg(\Lambda)&=\lim_{k\to\infty}\I(\Lambda^{\oplus k})^{1/k}=\inf_k\I(\Lambda^{\oplus k})^{1/k},\\
+  \Icat(\Lambda)&=\inf_Y\frac{\I(\Lambda\oplus Y)}{\I(Y)},\qquad
+  \Iscat(\Lambda)=\inf_Y\frac{\Istab(\Lambda\oplus Y)}{\Istab(Y)},
+\end{align*}
+with $Y$ ranging over lattices of finite index, including $Y=0$. The limit defining $\Ireg$ exists by Fekete's lemma, since $k\mapsto\log\I(\Lambda^{\oplus k})$ is subadditive. All four quantities are invariant under scaling $\Lambda$, because helpers may be rescaled too.
+\end{definition}
+
+\begin{proposition}[Stabilization diamond]\label{prop:diamond}
+$\Icat\le\Ireg\le\I$, $\Icat\le\Istab\le\I$, and $\Iscat\le\Istab$.
+\end{proposition}
+\begin{proof}
+For $\Icat\le\Ireg$: the ratios $\I(\Lambda^{\oplus j})/\I(\Lambda^{\oplus(j-1)})$, $j=1,\dots,k$, multiply to $\I(\Lambda^{\oplus k})$, so the smallest is at most $\I(\Lambda^{\oplus k})^{1/k}$. For $\Icat\le\Istab$, take $Y=D$ with $\I(D)=1$. The rest is immediate with $Y=0$ or $D=0$.
+\end{proof}
+
+\subsection{Two building blocks}
+
+\begin{lemma}[Linear stabilization of $A_n^*$]\label{lem:stab}
+Let $P_n=(n+1)I_n-J_n$ ($J_n$ the all-ones matrix), so $\det P_n=(n+1)^{n-1}$. The matrix
+\[
+  U_{n+1}=\begin{pmatrix}I_n&-\mathbf 1\\ \mathbf 1^{\mathsf T}&1\end{pmatrix}
+  \quad\text{satisfies}\quad
+  U_{n+1}^{\mathsf T}(P_n\oplus\langle1\rangle)U_{n+1}=(n+1)I_{n+1},\qquad\det U_{n+1}=n+1.
+\]
+Hence $\Istab(P_n)\le\I(P_n\oplus\langle1\rangle)\le n+1$.
+\end{lemma}
+\begin{proof}
+The columns are $e_i+f$ ($1\le i\le n$) and $-\mathbf1+f$, where $f$ spans $\langle1\rangle$. Then $\ip{e_i+f}{e_j+f}=(P_n)_{ij}+1=(n+1)\delta_{ij}$, $\ip{e_i+f}{-\mathbf1+f}=-(n+1)+n+1=0$, and $\nm{-\mathbf1+f}^2=\mathbf1^{\mathsf T}P_n\mathbf1+1=n+1$. The Schur complement gives $\det U_{n+1}=1+\mathbf1^{\mathsf T}\mathbf1=n+1$. The eigenvalues of $P_n$ are $n+1$ (multiplicity $n-1$) and $1$.
+\end{proof}
+
+\begin{remark}
+In a suitable basis, $A_n^*$ has Gram matrix $\frac1{n+1}P_n$~\cite[Ch.~4, \S6]{ConwaySloane99}. So $P_n$ is $\sqrt{n+1}\,A_n^*$, and $P_2$ is $A_2$.
+\end{remark}
+
+\begin{lemma}\label{lem:Pfloor}
+$P_{2m}$ is even with odd determinant $(2m+1)^{2m-1}$. Hence $\I(P_{2m}^{\oplus k})\ge2^{mk}$ and $\Ireg(P_{2m})\ge2^m$.
+\end{lemma}
+\begin{proof}
+The diagonal entries $2m$ are even, so the lattice is even. Apply Lemma~\ref{lem:parity}.
+\end{proof}
+
+\subsection{Free helpers annihilate}
+
+\begin{theorem}[Bare catalytic annihilation]\label{thm:annihilation}
+For every nonzero lattice $\Lambda$ with $\I(\Lambda)<\infty$, $\Icat(\Lambda)=0$.
+\end{theorem}
+\begin{proof}
+Let $W=\Z u_1\oplus W'$ be an orthogonal sublattice of $\Lambda$ of index $\Delta=\I(\Lambda)$, and $c=\nm{u_1}^2$. For $m\ge1$ let $Y_m=\sqrt c\,P_{2m}$. Then $\Z u_1\oplus Y_m\cong\sqrt c\,(\langle1\rangle\oplus P_{2m})$ has an orthogonal sublattice of index $\le2m+1$ (Lemma~\ref{lem:stab}). Together with $W'$, this gives an orthogonal sublattice of $\Lambda\oplus Y_m$ of index $\le\Delta(2m+1)$. By Lemma~\ref{lem:Pfloor}, $\I(Y_m)\ge2^m$. Hence $\Icat(\Lambda)\le\Delta(2m+1)/2^m\to0$.
+\end{proof}
+
+Even $\Lambda=\Z$ is a perfect catalyst in this sense: one free orthogonal line lowers the cost of $P_{2m}$ from at least $2^m$ to at most $2m+1$.
+
+\subsection{Free axes restore positivity}
+
+\begin{theorem}[Stabilized catalytic positivity]\label{thm:positivity}
+Suppose $c\Lambda$ is isometric to a sublattice of $\Z^N$ for some $c>0$. Let $M=(c\Lambda)^\perp\cap\Z^N$ and $C_1=[\Z^N:c\Lambda\oplus M]$. Then
+\[
+  \Istab(Y)\;\le\;C_1\,\I(M)\;\Istab(c\Lambda\oplus Y)\quad\text{for every lattice }Y,
+\]
+and hence $\Iscat(\Lambda)\ge\bigl(C_1\,\I(M)\bigr)^{-1}>0$.
+Every lattice with a rational Gram matrix up to scaling satisfies the hypothesis.
+\end{theorem}
+\begin{proof}
+Since $\Iscat(c\Lambda)=\Iscat(\Lambda)$ (replace $Y$ by $cY$), we may assume $c=1$. $M$ is integral, so $\I(M)<\infty$ (Lemma~\ref{lem:finite}). Fix a plain-axis lattice $D$ and an orthogonal sublattice $W\subseteq\Lambda\oplus Y\oplus D$ of index $\Delta$, and an orthogonal sublattice $W_M\subseteq M$ of index $\I(M)$. Inside the lattice $\Z^N\oplus Y\oplus D\supseteq\Lambda\oplus M\oplus Y\oplus D$, the sublattice $W\oplus W_M$ is orthogonal, because $M\perp\Lambda$. Its index in $\Z^N\oplus Y\oplus D$ is $C_1\,\I(M)\,\Delta$. Since $\Z^N\oplus D$ is a plain-axis lattice, $\Istab(Y)\le C_1\I(M)\Delta$. Minimizing over $W$ and $D$ gives the inequality. For the last statement, scale $\Lambda$ to be integral, and let $W_0=\bigoplus\Z w_i$ be an orthogonal sublattice of index $\Delta_0$, with $\nm{w_i}^2=n_i\in\Z_{>0}$. Then $\Delta_0\Lambda\subseteq W_0\cong\bigoplus_i\langle n_i\rangle$. By Lagrange's four-square theorem, $\langle n_i\rangle$ embeds in $\Z^4$ via a vector $(a,b,c,d)$ with $a^2+b^2+c^2+d^2=n_i$, so $\Delta_0\Lambda$ embeds in $\Z^{4r}$.
+\end{proof}
+
+\begin{example}
+For $\Lambda\subseteq\Z^N$ itself, one may take $c=1$. This gives $\Iscat(D_n)\ge\frac12$ ($D_n\subseteq\Z^n$, $M=0$, $C_1=2$), $\Iscat(A_n)\ge\frac1{n+1}$ ($A_n=\mathbf1^\perp\subseteq\Z^{n+1}$, $M=\Z\mathbf1$, $C_1=n+1$), and $\Iscat(\Lambda_C)\ge p^{-(n-k)}$ for every Construction-A lattice ($M=0$).
+\end{example}
+
+\begin{theorem}[Immunity of frame lattices]\label{thm:immunity}
+If $\Lambda$ has a minimal frame, then for every plain-axis lattice $D$ and every $k\ge1$,
+\[
+  \I(\Lambda\oplus D)\ge\I(\Lambda),\qquad\I(\Lambda^{\oplus k})=\I(\Lambda)^k,
+\]
+so $\Istab(\Lambda)=\Ireg(\Lambda)=\I(\Lambda)$. If $\Lambda\in\mathcal F$, the same holds for every tensor power $\Lambda^{\otimes m}$. In particular, plain axes and extra copies do not lower the index of Construction-A lattices with $d\ge p^2$, of $D_{2k}$, $E_7$, $E_8$, $\Lambda_{24}$, or of their tensor powers.
+\end{theorem}
+\begin{proof}
+A minimal frame gives $\I(\Lambda)=(\lambda_1^r/\det)^{1/2}$. The second part of Lemma~\ref{lem:volume} gives $\I(\Lambda\oplus D)\ge(\lambda_1^r/\det)^{1/2}$. The lattice $\Lambda^{\oplus k}$ has the same minimum, determinant $\det^k$, and a minimal frame. If $\Lambda\in\mathcal F$, then $\Lambda^{\otimes m}\in\mathcal F$ by Lemma~\ref{lem:TMclosure}.
+\end{proof}
+
+\subsection{Rank two: no helper helps, yet copies help each other}
+
+\begin{theorem}[Rank-two non-catalysis]\label{thm:rank2noncat}
+Let $\Lambda$ be a binary lattice and $Y$ any lattice. Then $\I(\Lambda\oplus Y)\ge\I(\Lambda)$. In particular $\Istab(\Lambda)=\I(\Lambda)$, and $\I(\Lambda\oplus Y)=\infty$ whenever $\I(\Lambda)=\infty$.
+\end{theorem}
+\begin{proof}
+Let $Q=Q_1\oplus Q_2$ be the Gram matrix ($Q_1$ for $\Lambda$, of size $2$), and let $U\in\Z^{N\times N}$, $N=2+\rk Y$, have $U^{\mathsf T}QU=E^{-1}$ with $E=\diag(e_i)$, $e_i>0$, and $\Delta=\det U>0$ (negate a column if needed). Then $U^{-1}Q^{-1}=EU^{\mathsf T}$, and multiplying by $\Delta$ gives $\operatorname{adj}(U)\,Q^{-1}=\Delta EU^{\mathsf T}$. Let $V$ be the first two rows of $U$, with columns $v_i\in\Z^2$, and $W$ the first two columns of $\operatorname{adj}(U)$, with rows $w_i^{\mathsf T}$. The identity restricted to the first two columns reads $w_i=\Delta e_iQ_1v_i\in\Z^2$. The upper-left block of $U\operatorname{adj}(U)=\Delta I$ is $VW=\Delta I_2$, so $2\Delta=\operatorname{tr}(VW)=\sum_iv_i^{\mathsf T}w_i$. If $v_i=0$ then $w_i=0$. At least two $v_i$ are nonzero, since $\rk V=2$. For $v_i\ne0$, put $u_i=Jw_i$ with $J=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$. Then
+\[
+  v_i^{\mathsf T}Q_1u_i=(\Delta e_i)^{-1}w_i^{\mathsf T}Jw_i=0,\qquad \det[v_i,u_i]=v_i^{\mathsf T}J^{\mathsf T}Jw_i=v_i^{\mathsf T}w_i=\Delta e_i\,v_i^{\mathsf T}Q_1v_i>0.
+\]
+So $[v_i,u_i]$ spans an orthogonal sublattice of $\Lambda$ of index $v_i^{\mathsf T}w_i$, and $v_i^{\mathsf T}w_i\ge\I(\Lambda)$. Summing over the at least two nonzero $v_i$ gives $2\Delta\ge2\I(\Lambda)$.
+\end{proof}
+
+\begin{theorem}[Gaussian self-catalysis]\label{thm:Hp}
+For $p\ge1$ let
+\[
+  H_p=\begin{pmatrix}2p^2+p+2&1\\1&2p^2+3p+3\end{pmatrix},\qquad K_p=p^2+p+1,\qquad S_p=4p^2+4p+5=4K_p+1,
+\]
+so $\det H_p=K_pS_p$. Then
+\[
+  \I(H_p\oplus H_p)\;\le\;S_p\;<\;2S_p-1\;\le\;\I(H_p)^2 .
+\]
+Consequently $\Ireg(H_p)\le\sqrt{S_p}<\sqrt{2S_p-1}\le\I(H_p)=\Istab(H_p)=\inf_Y\I(H_p\oplus Y)$.
+\end{theorem}
+\begin{proof}
+\emph{Upper bound.} The matrix
+\[
+  U_p=\begin{pmatrix}1&0&-1&p+1\\0&1&-p&-1\\0&-1&-p-1&-1\\1&0&1&-p\end{pmatrix}
+\]
+satisfies $U_p^{\mathsf T}(H_p\oplus H_p)U_p=\diag(S_p,S_p,K_pS_p,K_pS_p)$. Its determinant is $\pm S_p$ by Lemma~\ref{lem:det}, since $(\det U_p)^2K_p^2S_p^2=S_p^4K_p^2$. Both facts are polynomial identities in $p$, checked by expansion (and by the script in Appendix~\ref{app:code} for $1\le p\le40$).
+
+\emph{Lower bound.} For $u=(x_1,y_1)$ and $v=(x_2,y_2)$ put
+\[
+  X=2x_1x_2+(2p+1)(x_1y_2+y_1x_2)-2y_1y_2,\qquad Y=px_1x_2-(x_1y_2+y_1x_2)-(p+1)y_1y_2,
+\]
+and let $\mathrm{dot}=u^{\mathsf T}H_pv$, $A=x_1x_2+y_1y_2$, $B=px_1x_2+(p+1)y_1y_2$. Direct expansion gives
+\[
+  H_p(u)H_p(v)=K_pX^2+S_pY^2,\qquad Y+\mathrm{dot}=2K_pA,\qquad X-(2p+1)\mathrm{dot}=-S_pB,
+\]
+together with Lagrange's identity $H_p(u)H_p(v)-\mathrm{dot}^2=K_pS_p(x_1y_2-y_1x_2)^2$. If $u\perp v$, these give $K_pS_p\Delta^2=K_p(S_pB)^2+S_p(2K_pA)^2$, that is,
+\[
+  \Delta^2=4K_pA^2+S_pB^2,\qquad\Delta=x_1y_2-y_1x_2.
+\]
+If $A=0$, then $\Delta^2=S_pB^2$ with $B\ne0$ forces $S_p$ to be a square, which is impossible since $(2p+1)^2<S_p<(2p+2)^2$. If $B=0$, then $K_p$ must be a square, impossible since $p^2<K_p<(p+1)^2$. Hence $\Delta^2\ge4K_p+S_p=2S_p-1$. The remaining statements follow from $\I(H_p^{\oplus 2k})\le S_p^k$ and Theorem~\ref{thm:rank2noncat}.
+\end{proof}
+
+\begin{remark}[Size of the gap]\label{rem:Hp-gap}
+The proved ratio $\Ireg(H_p)/\I(H_p)\le\sqrt{S_p/(2S_p-1)}\le\sqrt{13/25}$ is uniform. Exact values can be far larger than the floor: an exhaustive rank-two search (Appendix~\ref{app:code}) gives $\I(H_p)=5,12,23,13,57,80,77,138,27,76,73,302,245,408,467$ for $p=1,\dots,15$. For instance $\I(H_{15})=467$, while $\Ireg(H_{15})\le\sqrt{965}<31.1$. Whether $\Ireg(H_p)/\I(H_p)$ is unbounded along an infinite subfamily is open.
+\end{remark}
+
+\begin{corollary}[Proof of Theorem~\ref{thm:B}]\label{cor:separations}
+Theorem~\ref{thm:B}(i) is Theorem~\ref{thm:annihilation} and (ii) is Theorem~\ref{thm:positivity}. For (iii): $\Istab(P_{2m})\le2m+1$ (Lemma~\ref{lem:stab}), $2m+1<2^m$ for $m\ge3$, and $\Ireg(P_{2m})\ge2^m$ (Lemma~\ref{lem:Pfloor}). The statement on $H_p$ is Theorem~\ref{thm:Hp}.
+\end{corollary}
+
+%==============================================================================
+\section{Rank-two rigidity and diagonal peeling}\label{sec:rigidity}
+%==============================================================================
+
+\begin{theorem}[Diagonal peeling]\label{thm:peeling}
+Let $G=R+\diag(d_1,\dots,d_r)$ with $R$ positive definite, $d_i\ge0$, and suppose $\mu>0$ satisfies $\lambda_1(R^{\otimes k})\ge\mu^k$ for all $k\ge1$. Then:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item for every $m\ge1$, every $x\in\Z^{[r]^m}$ and every index $\alpha$ with $x_\alpha\ne0$,
+$\displaystyle x^{\mathsf T}G^{\otimes m}x\ge\prod_{j=1}^m(\mu+d_{\alpha_j})$;
+\item every orthogonal sublattice of $G^{\otimes m}$ has index $\Delta$ with
+$\displaystyle\Delta^2\ge\Bigl(\frac{\prod_{i=1}^r(\mu+d_i)}{\det G}\Bigr)^{m r^{m-1}}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Expanding the product $\prod_j(R+\diag d)_{\alpha_j\beta_j}$ gives $G^{\otimes m}=\sum_{T\subseteq[m]}M_T$, where $M_T$ has the factor $\diag(d)$ at positions $j\in T$ and $R$ at positions $j\notin T$. Since $\diag(d)$ forces $\alpha_j=\beta_j$ on $T$,
+\[
+  x^{\mathsf T}M_Tx=\sum_{\tau\in[r]^T}\Bigl(\prod_{j\in T}d_{\tau_j}\Bigr)\,x_\tau^{\mathsf T}R^{\otimes(m-|T|)}x_\tau ,
+\]
+where $x_\tau\in\Z^{[r]^{[m]\setminus T}}$ is the slice of $x$ with coordinates on $T$ fixed to $\tau$. Every term is nonnegative. For $\tau=\alpha|_T$ the slice is nonzero (it contains $x_\alpha$), so that term is at least $\prod_{j\in T}d_{\alpha_j}\cdot\mu^{m-|T|}$. For $T=[m]$, use $x_\alpha^2\ge1$. Summing over $T$ gives $\prod_j(\mu+d_{\alpha_j})$.
+
+(b) Let $u_\beta$ be the basis vectors and $\sigma$ the matching of Lemma~\ref{lem:matching}. Apply (a) to $u_\beta$ at the index $\sigma(\beta)$, and multiply over $\beta$:
+\[
+  \Delta^2(\det G)^{m r^{m-1}}=\prod_\beta\nm{u_\beta}^2\ge\prod_{\alpha\in[r]^m}\prod_{j=1}^m(\mu+d_{\alpha_j})=\prod_{i=1}^r(\mu+d_i)^{m r^{m-1}},
+\]
+since each $i$ occurs $r^{m-1}$ times in each of the $m$ positions.
+\end{proof}
+
+\begin{theorem}[Rank-two zero-entropy rigidity]\label{thm:rank2}
+Let $G=\bigl(\begin{smallmatrix}a&b\\b&c\end{smallmatrix}\bigr)$ be reduced, $0\le2|b|\le a\le c$, $a>0$. Every orthogonal sublattice of $G^{\otimes m}$ has index $\Delta$ with $\log\Delta\ge\frac{m2^m}4\log\frac{ac}{ac-b^2}$. Hence, when $\I(G)<\infty$,
+\[
+  \htens(G)\;\ge\;\frac14\log\frac{ac}{ac-b^2}=\frac14\log\frac1{\sin^2\theta},
+\]
+and $\htens(G)=0\iff b=0\iff\I(G)=1$.
+\end{theorem}
+\begin{proof}
+Take $R=\bigl(\begin{smallmatrix}a&b\\b&a\end{smallmatrix}\bigr)$, $d=(0,c-a)$, and $\mu=a$. $R$ is reduced and positive definite. By Lemma~\ref{lem:binaryTM} and Lemma~\ref{lem:TMclosure}, $\lambda_1(R^{\otimes k})=a^k$. Theorem~\ref{thm:peeling}(b) gives $\Delta^2\ge(ac/(ac-b^2))^{m2^{m-1}}$. If $b=0$ the lattice is rectangular. If $b\ne0$ the bound is positive. Every binary lattice has a reduced basis (Lagrange--Gauss), and $\cos\theta=b/\sqrt{ac}$.
+\end{proof}
+
+Since $c\ge a$, this bound is never weaker than the volume floor $\frac12\log\gamma=\frac14\log\frac{a^2}{ac-b^2}$, and it is much stronger for elongated lattices.
+
+\begin{corollary}[Half-dominant Gram matrices]\label{cor:dominant}
+Let $G$ be a rational positive-definite $r\times r$ Gram matrix, $r\le43$, and $\varepsilon>0$ with $\varepsilon\le G_{ii}$ and $\sum_{j\ne i}|G_{ij}|\le\varepsilon/2$ for all $i$. Then $\htens(G)\ge\frac1{2r}\log\bigl(\prod_iG_{ii}/\det G\bigr)$, which is positive unless $G$ is diagonal.
+\end{corollary}
+\begin{proof}
+Put $d_i=G_{ii}-\varepsilon$ and $R=G-\diag(d)$, so $R_{ii}=\varepsilon$. From $|R_{ij}x_ix_j|\le\frac12|R_{ij}|(x_i^2+x_j^2)$ we get $x^{\mathsf T}Rx\ge\frac\varepsilon2\sum x_i^2$. A nonzero integer vector with one nonzero entry has $R$-norm $\ge\varepsilon$; one with two or more has $\sum x_i^2\ge2$. So $\lambda_1(R)\ge\varepsilon$, and $\lambda_1(R^{\otimes k})\ge\varepsilon^k$ by Kitaoka's theorem and Lemma~\ref{lem:TMclosure}. Apply Theorem~\ref{thm:peeling}. Positivity is Hadamard's inequality, which is strict for non-diagonal $G$.
+\end{proof}
+
+%==============================================================================
+\section{The honeycomb lattice}\label{sec:A2}
+%==============================================================================
+
+Throughout, $G_m$ is the Gram matrix of $A_2^{\otimes m}$ in the basis $e_\alpha=e_{\alpha_1}\otimes\dots\otimes e_{\alpha_m}$, $\alpha\in\{0,1\}^m$. Its determinant is $\det G_m=3^{m2^{m-1}}$. The \emph{weight} $\wt(\alpha)$ is the number of ones in $\alpha$.
+
+\subsection{Minimal vectors}
+
+\begin{proposition}\label{prop:A2min}
+For every lattice $L$, $\Min(L\otimes A_2)=\{v\otimes s:v\in\Min(L),\ s\in\Min(A_2)\}$ and $\lambda_1(L\otimes A_2)=2\lambda_1(L)$. Consequently $\lambda_1(A_2^{\otimes m})=2^m$, every minimal vector of $A_2^{\otimes m}$ is a pure tensor of minimal vectors of $A_2$, and no two minimal vectors of $A_2^{\otimes m}$ are orthogonal.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:binaryTM} with $a=c=2$, $b=1$, the norm of $x\otimes e_1+y\otimes e_2$ is $q(x)+q(y)+q(x+y)$. If $(x,y)\ne0$, at least two of $x,y,x+y$ are nonzero. Equality with $2\lambda_1(L)$ forces exactly one of them to vanish and the other two to be minimal. This gives $y\otimes e_2$, $x\otimes e_1$, and $x\otimes(e_1-e_2)$ respectively, and $\Min(A_2)=\pm\{e_1,e_2,e_1-e_2\}$. Induction gives the pure-tensor statement. Inner products of minimal vectors of $A_2$ lie in $\{\pm1,\pm2\}$, so $\ip{\otimes_jv_j}{\otimes_jw_j}=\prod_j\ip{v_j}{w_j}\ne0$.
+\end{proof}
+
+So $A_2\notin\mathcal F$ at every tensor level, and the frame value $\frac12\log\gamma(A_2)$ is never attained at finite $m$. By Proposition~\ref{prop:floor} it is still a lower bound:
+\begin{equation}\label{eq:A2floor}
+  \hbit(A_2)\ge\tfrac12\log_2\frac{2}{\sqrt3}=\frac{2-\log_23}{4}.
+\end{equation}
+Theorem~\ref{thm:rank2} gives the same value here, since $a=c$.
+
+\subsection{Three arithmetic constraints}
+
+\begin{lemma}\label{lem:A2arith}
+Let $u_\beta$ $(\beta\in\{0,1\}^m)$ be an orthogonal basis of a sublattice of $A_2^{\otimes m}$ of index $\Delta$, with norms $n_\beta=\nm{u_\beta}^2$.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item \emph{(Parity.)} Every $n_\beta$ is even, and $2^{2^{m-1}}\mid\Delta$.
+\item \emph{(Mod $6$.)} Every norm of $A_2^{\otimes m}$ is $\equiv0$ or $\equiv2^m\pmod 6$.
+\item \emph{(3-adic majorization.)} For every set $K$ of $j$ basis vectors, $3^{w_j(m)}$ divides $\prod_{\beta\in K}n_\beta$, where $w_j(m)$ is the sum of the $j$ smallest weights $\wt(\alpha)$, $\alpha\in\{0,1\}^m$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $A_2^{\otimes m}$ is even (integral, with diagonal entries $2^m$) and $\det G_m$ is odd. Apply Lemma~\ref{lem:parity}.
+(b) Modulo $3$, $A_2\equiv-ss^{\mathsf T}$ with $s=(1,-1)^{\mathsf T}$. Hence $G_m\equiv(-1)^m s^{\otimes m}(s^{\otimes m})^{\mathsf T}$ and $x^{\mathsf T}G_mx\equiv(-1)^m(\sum_\alpha s_\alpha x_\alpha)^2\in\{0,(-1)^m\}\pmod3$. Combine with evenness; note $2^m\equiv(-1)^m\pmod 3$.
+(c) With $Q=\bigl(\begin{smallmatrix}2&1\\0&1\end{smallmatrix}\bigr)$ one checks $Q^{\mathsf T}\diag(2,6)Q=4A_2$. Hence $4^mG_m=(Q^{\otimes m})^{\mathsf T}\mathcal D\,Q^{\otimes m}$, with $\mathcal D=\diag(2^m3^{\wt(\alpha)})_\alpha$. Let $U$ have columns $u_\beta$ and $N=Q^{\otimes m}U$, so $4^mU^{\mathsf T}G_mU=N^{\mathsf T}\mathcal DN$. The principal minor on $K$ of the left side is $4^{mj}\prod_{\beta\in K}n_\beta$, since the matrix is diagonal. By Cauchy--Binet, the right side's minor is $\sum_{|S|=j}\det(N_{S,K})^2\prod_{\alpha\in S}2^m3^{\wt(\alpha)}$, and each term is divisible by $3^{w_j(m)}$. Since $\gcd(3,4)=1$, the claim follows.
+\end{proof}
+
+\subsection{The Eisenstein--Walsh isometry}
+
+Let $\zeta=e^{\pi i/3}$, so $\Z[\zeta]$ with $\ip zw=2\operatorname{Re}(z\bar w)$ is $A_2$ in the basis $1,\zeta$, and $\nm z^2=2N(z)$ with $N(a+b\zeta)=a^2+ab+b^2$.
+
+\begin{proposition}\label{prop:Phi}
+For $m\ge1$ the map
+\[
+  \Phi_m:\ x_1\otimes\cdots\otimes x_m\ \longmapsto\ \Bigl(x_1\,x_2^{\epsilon_2}\cdots x_m^{\epsilon_m}\Bigr)_{\epsilon\in\{1,\mathrm{conj}\}^{m-1}}\in\Z[\zeta]^{2^{m-1}}
+\]
+(where $x^{\mathrm{conj}}=\bar x$) extends to an isometric embedding $A_2^{\otimes m}\hookrightarrow A_2^{\oplus2^{m-1}}$ of index $3^{(m-1)2^{m-2}}$ for $m\ge2$.
+\end{proposition}
+\begin{proof}
+The map is multilinear, so it extends linearly. For pure tensors put $a_j=x_j\bar y_j$. Then
+\[
+  \sum_\epsilon 2\operatorname{Re}\Bigl(a_1\prod_{j\ge2}a_j^{\epsilon_j}\Bigr)=a_1\prod_{j\ge2}(a_j+\bar a_j)+\bar a_1\prod_{j\ge2}(\bar a_j+a_j)=\prod_{j=1}^m2\operatorname{Re}(a_j)=\prod_j\ip{x_j}{y_j},
+\]
+which is the tensor inner product. The index is $(\det G_m/3^{2^{m-1}})^{1/2}$.
+\end{proof}
+
+\subsection{Exact values}
+
+\begin{theorem}\label{thm:A2sq}
+$\I(A_2)=2$ and $\I(A_2^{\otimes2})=8$.
+\end{theorem}
+\begin{proof}
+$e_1$ and $e_1-2e_2$ are orthogonal with norms $2$ and $6$, giving index $2$. Index $1$ is impossible, since $A_2$ is not rectangular. For $m=2$, the columns of
+\[
+  U_2=\begin{pmatrix}1&-1&-1&0\\0&2&1&-1\\0&2&1&1\\0&-4&0&0\end{pmatrix}
+\]
+(rows indexed by $\alpha=00,01,10,11$) are orthogonal with norms $(4,36,6,6)$, and $|\det U_2|=8$.
+
+Conversely, $4\mid\Delta$ by Lemma~\ref{lem:A2arith}(a). Suppose $\Delta=4$. Then $\prod n_\beta=16\cdot81$, with each $n_\beta$ even and $\ge4$. The four even numbers share $2^4$, so each has $2$-adic valuation exactly $1$ and the form $2\cdot3^{e_\beta}$. Since $n_\beta\ge4$, each $e_\beta\ge1$, and $\sum e_\beta=4$, so all norms equal $6$. We show $A_2^{\otimes2}$ has no three pairwise orthogonal vectors of norm $6$. Under $\Phi_2$, a vector of norm $6$ is $(z_0,z_1)$ with $N(z_0)+N(z_1)=3$. Since $N(z)=2$ has no solution ($4N=(2a+b)^2+3b^2$), one coordinate is $0$ and the other has norm $3$. Two norm-$3$ elements $z,z'$ in the same coordinate are never orthogonal: $\operatorname{Re}(z\bar z')=0$ would make $z\bar z'$ a purely imaginary element of norm $9$, but the purely imaginary elements of $\Z[\zeta]$ are $k\sqrt{-3}$, of norm $3k^2\ne9$. So at most one norm-$6$ vector per coordinate is possible, at most two in all, a contradiction. Hence $\Delta\ge8$.
+\end{proof}
+
+\begin{theorem}\label{thm:A2cube}
+$64\le\I(A_2^{\otimes3})$ by the hand argument below, and in fact $\I(A_2^{\otimes3})=288$. The columns of
+\[
+  U_3=\begin{pmatrix}
+   0&1&1&1&-1&0&-1&-1\\
+   1&-1&0&0&0&0&2&2\\
+   1&0&-1&0&1&-1&1&-1\\
+  -1&1&1&-1&0&1&0&-1\\
+   1&0&0&-1&1&0&-1&2\\
+  -1&1&-1&1&0&1&0&-1\\
+  -1&-1&1&1&0&1&0&-1\\
+   0&0&0&0&0&-2&0&2
+  \end{pmatrix}
+\]
+(rows indexed by $\alpha\in\{0,1\}^3$ in lexicographic order) are orthogonal in $A_2^{\otimes3}$ with norms $(18,18,18,18,12,18,36,54)$, and $|\det U_3|=288$.
+\end{theorem}
+\begin{proof}[Proof of $\I(A_2^{\otimes3})\ge64$]
+Here $\lambda_1=8$, $\det G_3=3^{12}$, and $16\mid\Delta$ (Lemma~\ref{lem:A2arith}(a)). Write $n_\beta=2^{a_\beta}3^{b_\beta}t_\beta$ with $\gcd(t_\beta,6)=1$.
+If $\Delta\in\{16,32\}$, then $\prod n_\beta=2^{A}3^{12}$ with $A\in\{8,10\}$. So $t_\beta=1$, every $a_\beta\ge1$, $\sum b_\beta=12$, and at most $A-8\le2$ units of $2$-adic valuation are spare. A norm with $b_\beta=1$ needs $a_\beta\ge2$ (since $6<8$), and a norm with $b_\beta=0$ needs $a_\beta\ge3$. Each of these uses at least one spare unit, so at most two norms have $b_\beta\le1$, and at least six have $b_\beta\ge2$. Since $\sum b_\beta=12$, exactly six have $b_\beta=2$ and the remaining two have $b_\beta=0$. Those two need four spare units. Contradiction.
+If $\Delta=48$, then $\prod n_\beta=2^83^{14}$, so every $a_\beta=1$ and every $n_\beta=2\cdot3^{b_\beta}\ge8$ forces $b_\beta\ge2$. Then $\sum b_\beta\ge16>14$. Contradiction. Hence $\Delta\ge64$.
+\end{proof}
+\begin{proof}[Proof of $\I(A_2^{\otimes3})=288$]
+The witness $U_3$ gives $\le288$. For the lower bound, let $\Delta\in\{64,80,\dots,272\}$, a multiple of $16$. The norms of an orthogonal basis form a multiset of eight even integers $\ge8$ with product $3^{12}\Delta^2$ satisfying Lemma~\ref{lem:A2arith}(c), where $(w_j(3))_{j=1}^8=(0,1,2,3,5,7,9,12)$. Enumerating all such multisets leaves $168$ candidates for $\Delta\in\{64,96,128,144,160,192,224,240,256\}$ and none for the other values. In every candidate the seventh-smallest norm is at most $72$. An orthogonal basis is determined, up to the last vector, by its seven shortest vectors: the last spans the rank-one lattice orthogonal to the other seven. So it suffices to enumerate all vectors of $A_2^{\otimes3}$ of norm $\le72$ (there are $2\cdot77{,}607$), search for seven pairwise orthogonal ones with the prescribed norms, and test whether the primitive generator $w$ of their orthogonal complement satisfies $n_8=k^2\nm w^2$ for an integer $k$. The group generated by $\mathrm{Aut}(A_2)$ acting on each tensor factor and by permutations of the factors preserves $A_2^{\otimes3}$, so the shortest basis vector may be taken from a fixed set of orbit representatives. The search in Appendix~\ref{app:code} finds no candidate realizable. As a check on the code, it does find bases realizing index $288$. An independent implementation without the symmetry reduction gives the same result. Hence $\Delta\ge288$.
+\end{proof}
+
+\begin{theorem}\label{thm:A2four}
+$\I(A_2^{\otimes4})\le2^{15}\cdot3^4=2{,}654{,}208$. Explicitly, the $16$ vectors listed in Appendix~\ref{app:certs} are pairwise orthogonal in $A_2^{\otimes4}$, with norms $36$ (four times), $72$ (twice), $16$, $1296$, and $54$ (eight times), and their coordinate matrix has determinant $2^{15}3^4$.
+\end{theorem}
+\begin{proof}[Construction]
+We work in $\Z[\zeta]^8\supseteq\Phi_4(A_2^{\otimes4})$. A vector with real coordinates and a vector with purely imaginary coordinates are orthogonal, since $\operatorname{Re}(a\,\overline{\sqrt{-3}\,b})=0$ for $a,b\in\R$. We take the eight pairwise orthogonal real vectors
+\[
+\begin{array}{l}
+(0,3,-3,0,0,0,0,0),\ (3,0,0,-3,0,0,0,0),\ (0,0,0,0,-3,0,0,3),\ (0,0,0,0,0,-3,3,0),\\
+(3,0,0,3,0,-3,-3,0),\ (0,-3,-3,0,3,0,0,3),\ (1,1,1,1,1,1,1,1),\ (9,-9,-9,9,-9,9,9,-9),
+\end{array}
+\]
+of norms $2\cdot(18,18,18,18,36,36,8,648)$, and the eight purely imaginary vectors $3\sqrt{-3}\,e_s$ of norm $54$. Here $\sqrt{-3}=2\zeta-1$, and the slots $\epsilon\in\{1,\mathrm{conj}\}^3$ are ordered lexicographically with $1<\mathrm{conj}$. All sixteen lie in the image of $\Phi_4$: their preimages are the integer vectors listed in Appendix~\ref{app:certs}. The certificate itself is verified directly in $A_2^{\otimes4}$ by the script.
+\end{proof}
+
+\begin{corollary}[The honeycomb window]\label{cor:window}
+\begin{align*}
+  0.10375<\frac{2-\log_23}{4}\;\le\;\hbit(A_2)\;&\le\;\min\Bigl\{\frac12,\ \frac38,\ \frac{5+2\log_23}{24},\ \frac{15+4\log_23}{64}\Bigr\}\\
+  &=\;\frac{15+4\log_23}{64}\;<\;0.33344 .
+\end{align*}
+\end{corollary}
+\begin{proof}
+The lower bound is~\eqref{eq:A2floor}. The upper bounds are $\log_2\I(A_2^{\otimes m})/(m2^m)$ for $m=1,2,3,4$, by Proposition~\ref{prop:h-basic}(a).
+\end{proof}
+
+\begin{remark}
+The values $\I(A_2^{\otimes m})^{1/(m2^m)}=2^{1/2},\,2^{3/8},\,288^{1/24},\ \le(2^{15}3^4)^{1/64}$ decrease toward $2^{\hbit(A_2)}$, as subadditivity guarantees. The parity and $3$-adic constraints are asymptotically no stronger than the volume floor. The obstruction that separates $\I(A_2^{\otimes3})=288$ from the arithmetic bound $64$ is geometric: the norm patterns allowed by arithmetic cannot be realized by orthogonal vectors.
+\end{remark}
+
+%==============================================================================
+\section{Open problems}\label{sec:open}
+%==============================================================================
+
+\begin{question}[Crown jewel: the honeycomb entropy]\label{q:A2}
+Determine $\hbit(A_2)\in[0.1037,0.3335]$. In particular, is it equal to the floor $\frac{2-\log_23}4$?
+\end{question}
+This is the simplest lattice for which none of the closed-form methods applies. A positive answer would show that the Hermite floor can be asymptotically sharp without orthogonal minimal frames at any finite level. A negative answer needs a lower-bound method that sees geometry rather than arithmetic, of the kind that excludes the arithmetically admissible norm patterns for $\I(A_2^{\otimes3})$. The Eisenstein--Walsh picture of Proposition~\ref{prop:Phi} suggests a Reed--Muller-type structure in the optimal orthogonal bases.
+
+\begin{question}[Is the floor always the answer?]\label{q:floor}
+Does $\htens(\Lambda)=\frac12\log\gamma(\Lambda)$ hold for every tensor-multiplicative $\Lambda$? Question~\ref{q:A2} is the first test.
+\end{question}
+
+\begin{question}[Zero-entropy rigidity in all ranks]\label{q:zero}
+Is $\htens(\Lambda)=0$ only when $\Lambda$ is an orthogonal sum of rank-one lattices? Theorem~\ref{thm:rank2} proves this in rank two and Corollary~\ref{cor:dominant} for half-dominant Gram matrices.
+\end{question}
+
+\begin{question}[Additivity]\label{q:additivity}
+Is $\htens$ additive under $\otimes$ beyond $\mathcal F$? Is it additive on the subsemiring generated by $A_2$ and the Construction-A lattices?
+\end{question}
+
+\begin{question}[Size of catalytic gains]\label{q:cat}
+Is $\Ireg(H_p)/\I(H_p)$ unbounded along an infinite subfamily? Is $\Iscat$ bounded below by a function of the rank alone? Does positivity extend to lattices with irrational Gram matrices of finite index?
+\end{question}
+
+\begin{question}\label{q:A24}
+Determine $\I(A_2^{\otimes4})$. A sufficiently strong lower bound for it, or a better witness, would narrow the window of Corollary~\ref{cor:window}.
+\end{question}
+
+%==============================================================================
+\appendix
+\section{Certificates}\label{app:certs}
+%==============================================================================
+
+\paragraph{The $A_2^{\otimes4}$ witness.} Coordinates are with respect to $e_\alpha$, $\alpha\in\{0,1\}^4$ in lexicographic order ($\alpha_1$ most significant). Each line is one basis vector, with its norm.
+{\small
+\[
+\begin{array}{r@{\ }l}
+36: & (0, -1, 1, 0, 0, 1, -1, 0, 0, 1, -1, 0, 0, 0, 0, 0)\\
+36: & (-1, 1, 1, 0, 1, -1, -1, 0, 1, -1, -1, 0, 0, 0, 0, 0)\\
+36: & (0, 0, 0, 0, 1, -1, -1, 0, -1, 1, 1, 0, 0, 0, 0, 0)\\
+36: & (0, 0, 0, 0, 0, 1, -1, 0, 0, -1, 1, 0, 0, 0, 0, 0)\\
+72: & (-1, 1, 1, -2, 1, 0, 0, 0, 1, 0, 0, 0, -2, 0, 0, 0)\\
+72: & (0, 1, 1, -2, -1, 0, 0, 0, -1, 0, 0, 0, 2, 0, 0, 0)\\
+16: & (1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)\\
+1296: & (1, -2, -2, 4, -2, 4, 4, -8, -2, 4, 4, -8, 4, -8, -8, 16)\\
+54: & (-1, 0, 0, 1, 0, 1, 1, -1, 0, 1, 1, -1, 1, -1, -1, 0)\\
+54: & (-1, 0, 1, -1, 1, -1, 0, 1, 1, -1, 0, 1, 0, 1, -1, 0)\\
+54: & (-1, 1, 0, -1, 1, 0, -1, 1, 1, 0, -1, 1, 0, -1, 1, 0)\\
+54: & (0, -1, -1, 1, 1, 0, 0, -1, 1, 0, 0, -1, -1, 1, 1, 0)\\
+54: & (-1, 1, 1, 0, 0, -1, -1, 1, 1, 0, 0, -1, -1, 1, 1, 0)\\
+54: & (0, -1, 1, 0, -1, 1, 0, -1, 1, 0, -1, 1, 0, -1, 1, 0)\\
+54: & (0, 1, -1, 0, -1, 0, 1, -1, 1, -1, 0, 1, 0, 1, -1, 0)\\
+54: & (1, -1, -1, 0, -1, 0, 0, 1, 0, 1, 1, -1, 1, -1, -1, 0)
+\end{array}
+\]}
+
+\paragraph{Other certificates.} $U_2$ and $U_3$ are in Theorems~\ref{thm:A2sq} and~\ref{thm:A2cube}, $U_{n+1}$ in Lemma~\ref{lem:stab}, and $U_p$ in Theorem~\ref{thm:Hp}.
+
+%==============================================================================
+\section{Verification script}\label{app:code}
+%==============================================================================
+
+The script below uses only the Python standard library and exact integer arithmetic. It checks every certificate in this paper; the isometries $\Phi_2,\Phi_3,\Phi_4$ and their indices; the identity $Q^{\mathsf T}\diag(2,6)Q=4A_2$; the polynomial identities behind Theorem~\ref{thm:Hp} (on a grid larger than their degree in each variable, which proves them); the exact values of $\I(H_p)$ for $p\le15$; the exclusion of indices $16,32,48$ for $A_2^{\otimes3}$; and the exhaustive search proving $\I(A_2^{\otimes3})=288$. The same file is distributed with the paper as \texttt{checks/verify.py}. It runs in about a minute.
+
+\lstinputlisting[language=Python]{checks/verify.py}
+
+\begin{thebibliography}{99}
+
+\bibitem{BanihashemiBlake98}
+A.~H. Banihashemi and I.~F. Blake, \emph{Trellis complexity and minimal trellis diagrams of lattices}, IEEE Trans. Inform. Theory \textbf{44} (1998), 1829--1847.
+
+\bibitem{Blichfeldt35}
+H.~F. Blichfeldt, \emph{The minimum values of positive quadratic forms in six, seven and eight variables}, Math. Z. \textbf{39} (1935), 1--15.
+
+\bibitem{CohnKumar09}
+H.~Cohn and A.~Kumar, \emph{Optimality and uniqueness of the Leech lattice among lattices}, Ann. of Math. \textbf{170} (2009), 1003--1050.
+
+\bibitem{ConwaySloane99}
+J.~H. Conway and N.~J.~A. Sloane, \emph{Sphere Packings, Lattices and Groups}, 3rd ed., Springer, 1999.
+
+\bibitem{Ebeling13}
+W.~Ebeling, \emph{Lattices and Codes}, 3rd ed., Springer Spektrum, 2013.
+
+\bibitem{Fekete23}
+M.~Fekete, \emph{\"Uber die Verteilung der Wurzeln bei gewissen algebraischen Gleichungen mit ganzzahligen Koeffizienten}, Math. Z. \textbf{17} (1923), 228--249.
+
+\bibitem{Forney94}
+G.~D. Forney, Jr., \emph{Density/length profiles and trellis complexity of lattices}, IEEE Trans. Inform. Theory \textbf{40} (1994), 1753--1772.
+
+\bibitem{JonathanPlenio99}
+D.~Jonathan and M.~B. Plenio, \emph{Entanglement-assisted local manipulation of pure quantum states}, Phys. Rev. Lett. \textbf{83} (1999), 3566--3569.
+
+\bibitem{Kitaoka93}
+Y.~Kitaoka, \emph{Arithmetic of Quadratic Forms}, Cambridge Tracts in Mathematics 106, Cambridge University Press, 1993.
+
+\bibitem{Lovasz79}
+L.~Lov\'asz, \emph{On the Shannon capacity of a graph}, IEEE Trans. Inform. Theory \textbf{25} (1979), 1--7.
+
+\bibitem{MilnorHusemoller73}
+J.~Milnor and D.~Husemoller, \emph{Symmetric Bilinear Forms}, Springer, 1973.
+
+\bibitem{Shannon56}
+C.~E. Shannon, \emph{The zero error capacity of a noisy channel}, IRE Trans. Inform. Theory \textbf{2} (1956), 8--19.
+
+\bibitem{Strassen88}
+V.~Strassen, \emph{The asymptotic spectrum of tensors}, J. Reine Angew. Math. \textbf{384} (1988), 102--152.
+
+\bibitem{TarokhBlake96}
+V.~Tarokh and I.~F. Blake, \emph{Trellis complexity versus the coding gain of lattices I}, IEEE Trans. Inform. Theory \textbf{42} (1996), 1796--1807.
+
+\bibitem{TarokhVardy97}
+V.~Tarokh and A.~Vardy, \emph{Upper bounds on trellis complexity of lattices}, IEEE Trans. Inform. Theory \textbf{43} (1997), 1294--1300.
+
+\bibitem{vanDamHayden03}
+W.~van Dam and P.~Hayden, \emph{Universal entanglement transformations without communication}, Phys. Rev. A \textbf{67} (2003), 060302.
+
+\end{thebibliography}
+
+\end{document}
