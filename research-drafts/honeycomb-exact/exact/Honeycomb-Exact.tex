@@ -1,0 +1,247 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.92in,top=.88in,bottom=.9in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{152E42}
+\definecolor{sea}{HTML}{00675F}
+\hypersetup{colorlinks=true,urlcolor=sea,pdftitle={The exact orthogonalization index of the fourth tensor power of A2}}
+\pagestyle{myheadings}
+\markboth{}{\sffamily\footnotesize\color{sea}HONEYCOMB LATTICE\qquad / \qquad FOURTH TENSOR POWER\hfill 23 DECEMBER 2026\qquad}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\head}[1]{\par{\LARGE\sffamily\bfseries\color{ink}#1}\par\vspace{2pt}}
+\newcommand{\sub}[1]{\par\smallskip{\large\sffamily\bfseries\color{sea}#1}\par}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\F}{\mathbf F}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\D}{\Delta}
+\newcommand{\A}{A_2^{\otimes4}}
+\newcommand{\ord}{v_3}
+\newcommand{\End}{\hfill\rule{5pt}{5pt}}
+\raggedbottom
+\begin{document}
+\head{The exact orthogonalization index of $\A$}
+Let $L=\A$ have Gram matrix $G=B^{\otimes4}$, $B=\bigl(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\bigr)$. Write $I(L)$ for the least index in $L$ of a sublattice with an orthogonal basis. A norm here is a squared length.
+\sub{Theorem \quad{\normalsize Computer-assisted}}
+\[
+ \boxed{\displaystyle I(L)=2^{13}3^5=1{,}990{,}656.}
+\]
+The minimizing frame below has norms $36$ seven times, $54$ six times, $108$ twice and $324$ once. Its index is three quarters of the previous upper bound $2^{15}3^4$. The proof of the lower bound reduces 31,217 arithmetic candidates to 13 short-vector problems. A useful feature is that the exclusion computation never needs to enumerate a shell above 54.
+
+\sub{The upper certificate}
+The rows of $X$ below give the frame in lexicographic tensor coordinates. The gaps separate the norm classes in the order $36,324,54,108$. Direct multiplication gives the identity
+\[
+ X G X\T=\operatorname{diag}(36 I_7,324,54 I_6,108 I_2).
+\]
+{\small\setlength{\arraycolsep}{3.7pt}\renewcommand{\arraystretch}{1.05}\[\begin{array}{*{16}{r}}
+0&0&0&0&0&0&0&0&0&0&0&1&-1&0&0&-1\\
+0&0&0&0&0&0&0&0&0&1&1&-1&-1&0&0&1\\
+0&0&0&0&0&0&0&0&1&-1&-1&0&-1&0&0&1\\
+0&1&-1&0&0&0&0&0&-1&0&1&-1&0&0&0&0\\
+0&1&1&0&0&0&0&0&0&-1&0&0&0&0&0&0\\
+1&-1&0&0&-1&1&-1&1&0&0&0&0&0&0&1&-1\\
+1&0&-1&0&-1&-1&1&1&-1&0&1&0&1&0&-1&0\\[3pt]
+4&-2&-2&-2&-2&4&4&-2&-2&1&1&1&1&-2&-2&1\\[3pt]
+0&0&1&-1&1&-1&-1&1&-1&0&-1&1&-1&1&2&-1\\
+0&0&1&-1&1&-1&-1&1&0&1&0&-1&0&-1&0&0\\
+1&-1&0&1&-2&1&1&-2&-1&1&0&-1&1&-1&0&1\\
+1&-1&0&1&0&0&0&0&-1&1&0&-1&0&1&-1&0\\
+1&0&-1&1&0&0&0&0&0&1&-1&0&0&-1&1&0\\
+1&1&0&-1&0&-1&-1&0&0&-1&0&1&0&1&0&0\\[3pt]
+1&-2&-1&2&1&1&-1&-1&-2&1&2&-1&1&-2&-1&2\\
+1&-1&-2&2&1&-1&1&-1&1&-1&1&-1&-2&2&1&-1\\
+\end{array}\]}
+Since $\det G=3^{32}$, this already certifies the index. Exact elimination also gives $\det X=-1{,}990{,}656$. The file \texttt{check\_frame.py} checks both assertions independently of all exclusions.
+
+\textbf{How the frame was found.} The inverse Gram identity constrains the binary rank of the shortest columns. In the successful pattern the ten columns with 2-adic valuation two span at most five dimensions modulo 2. Searching low-rank seven-cliques of norm 36 led to a compatible norm-324 column and six norm-54 columns. The remaining rank-two problem asks for a sum of two integral outer products. This search is dispensable once $X$ is given.
+
+\textbf{Scope.} The per-level rate is $(13+5\log_2 3)/64\simeq0.3269502$. The separate upper bound from renewal at level three is smaller. This theorem settles the finite index only.
+
+\newpage
+\head{1.\quad A second proof of the previous lower bound}
+For the lower bound write $U$ with the frame as \emph{columns}, $\D=|\det U|$, $D=U\T GU=\operatorname{diag}(n_i)$, $e=\ord(\D)$ and $b_i=\ord(n_i)$. We use the determinant and inverse identities.
+\[
+ \prod n_i=3^{32}\D^2,\qquad
+ G^{-1}=UD^{-1}U\T,\qquad H=81G^{-1}=
+ \begin{pmatrix}2&-1\\-1&2\end{pmatrix}^{\otimes4}. \tag{1}
+\]
+The form $H$ is integrally isometric to $G$ by sign changes. Every positive norm is 16 or at least 24. Indeed each tensor step has norm $q(x)+q(y)+q(x+y)$, at least three old minima unless an argument vanishes, in which case it doubles a norm. Start with $2,6,\ldots$ in $A_2$. All norms are even and $0,4$ modulo 6, since $G\bmod3=ss\T$ for $s=(1,-1)^{\otimes4}$.
+
+Write $n=3^bm$. The cost $c(n)=2^{b-4}m$ is at least one, since the least possible $m$ at $b=0,1,2,3$ is respectively $16,8,4,2$. For $b\ge4$ it is at least 2. Thus
+\[
+ C=\prod c(n_i),\qquad \D=2^{16}(3/2)^e\sqrt C. \tag{2}
+\]
+In particular $C$ is a rational square. Some $b_i\ge4$ by the corner $1/81$ in (1). The product of costs at $b_i\ge4$ is at least 4. The only doubtful case is a unique $b=4$ with $m=2$. Reducing $H$ modulo 3 would make $16$ a square divided by 2, impossible.
+
+\sub{Short relations in a finite group}
+Let $A$ be the 3-primary subgroup of $U^{-\mathsf T}\Z^{16}/\Z^{16}$, of order $3^e$. For each column put
+\[
+ z_i=Gu_i/3^{b_i},\qquad t_i=z_i\bmod\Z^{16}\in A,\qquad
+ w_i=z_i\T H z_i=3^{4-b_i}m_i .
+\]
+Indeed $U\T z_i=m_i\mathbf e_i$. Since the $z_i$ are $H$-orthogonal, a nontrivial integral relation $\sum a_it_i=0$ has $\sum w_i a_i^2$ equal to 16 or at least 24. In particular columns with $w_i<8$ occupy distinct nonzero sign pairs in $A$.
+
+Call $b_i\ge3$ high and $b_i\ge4$ top. At least five columns are high. Over $\Z_3$ the layer ranks of $G$ are $1,4,6,4,1$ (page 3). In this diagonal basis, if fewer than five such columns existed, take a primitive 3-adic vector $x$ supported in the last five positions and annihilating those columns by coordinate pairing. Then $9UD^{-1}U\T x$ is integral and $9G^{-1}x$ is not.
+
+\textbf{The bound $442{,}368$.} Here $w_i=6c(n_i)$ at $b_i=3$ and $w_i\le c(n_i)$ at $b_i\ge4$. For $e\ge3$ use (2) and $C\ge4$. For $e=0$ every $w_i\ge16$, so the five high columns each cost at least 4. For $e=1$ at most one has $w_i<8$. Thus $C\ge32$ since four cost at least 2, with either a single top column costing at least 4 or a top column of weight at least 8 costing at least 8. For $e=2$, suppose $C<9$. A $b=3$ column costing more than one costs at least 2. This would force $C=8$, since top costs have integral product and the next nontrivial cost is at least $5/4$. But 8 is not a square. Every top cost is at most 8 and cannot equal 8 by the same argument. Thus five columns have $w_i<8$, impossible in a group of order nine, which supplies only four nonzero sign pairs. \End
+
+\newpage
+\head{2.\quad Enumerating all local types}
+Assume for contradiction that a minimizing frame has $\D<M=2^{13}3^5$. Its columns are primitive since division by any common factor reduces the index. By (2), $e\le6$. Work over $\Z_3$. The column lattice is reached from $L$ by $e$ successive index-three sublattices, by a composition series of the quotient.
+
+\sub{The data carried by one step}
+Decompose an integral form into orthogonal unimodular blocks scaled by $3^j$. One obtains such a decomposition by splitting off vectors of least norm valuation, using polarization since 2 is a unit. Record each block's rank $r_j$ and determinant sign $s_j$, a bit for the square class of its unit determinant, with $0$ for a square. This data is intrinsic. If
+\[
+ L_j=\{x\in L:\langle x,L\rangle\subset3^j\Z_3\},
+\]
+then $L_j/(L_{j+1}+3L_{j-1})$, with form divided by $3^j$ modulo 3, recovers precisely the reduced block, as is seen in diagonal coordinates. Use $L_{-1}=L$ here. Initially $(1,0),(-1/2,1)$ diagonalize $B$ to $2,3/2$. The tensor blocks have ranks $1,4,6,4,1$ and unit entries $2^{4-2j}$, all squares.
+
+Every index-three sublattice is the kernel modulo 3 of a nonzero functional. Let $j$ be the highest block it meets. Lift the functional to $\langle v,\cdot\rangle/3^j$ modulo 3 by taking the block-$i$ component of $v$ to be $3^{j-i}$ times the unit-form dual of a lift for $i\le j$, and zero above. In particular $v$ has nonzero reduction in the $j$-block.
+\begin{enumerate}
+\item If $3^{-j}q(v)$ is a unit of sign $a$, split off the line $v$. In the kernel $v$ is replaced by $3v$. Move one rank of sign $a$ from $j$ to $j+2$. If the source has rank one it forces the sign. Otherwise both signs are allowed in the enumeration.
+\item Otherwise choose $w$ in block $j$ pairing with $v$ to a unit times $3^j$. The pair splits off a scaled plane of determinant sign 1, since its reduced matrix has zero first diagonal entry and nonzero off-diagonal entry. In the kernel use $v,3w$. Their Gram matrix divided by $3^{j+1}$ now has zero \emph{second} diagonal entry modulo 3 and nonzero off-diagonal entry. Move two ranks of sign 1 from $j$ to $j+1$, requiring this sign at a source of rank two.
+\end{enumerate}
+The kernel is exactly the new summand plus the old complement, since this sublattice is contained in the kernel and already has index three. In each case the indicated summand splits integrally because its scaled Gram matrix is invertible and its pairings with the ambient lattice are divisible by $3^j$. Its complement lies in the kernel. Both affected sign bits are toggled by the sign moved. This proves completeness of the transitions implemented in \texttt{descend}.
+
+\sub{From types to lists}
+In layer $j$ choose $r_j$ even units $m$ in nondecreasing order, enforcing the unit product sign and the norm gap. The product $Q$ of all sixteen units must be a square with $9^e Q<M^2$. At any node use the current unit as a lower bound for all remaining units of its block and the respective floors $16,8,4,2,2,\ldots$ elsewhere. This gives finite integer bounds without an assumed cutoff on any norm.
+
+\newpage
+\head{3.\quad Congruences and minimality}
+Fix a prime $p$, put $a=\max_i v_p(n_i)>0$, and let $T$ index the columns attaining $a$. Multiply the inverse identity in (1) by $p^a$. For $p\ne3$, or for $p=3$ and $a>4$, reduction gives
+\[
+ \sum_{i\in T}(n_i/p^a)^{-1}u_i u_i\T=0\pmod p. \tag{3}
+\]
+Every column is nonzero modulo $p$ by primitivity. A singleton is impossible. For a pair the columns are proportional modulo $p$. For some slope $h\ne0$ and all $1\le b\le\lfloor p/2\rfloor$ there is an integral combination divided by $p$ of norm $(b^2n_1+c^2 n_2)/p^2$, with $c$ the least absolute residue of $hb$. The test requires admissible norms for at least one slope. It suffices to apply this necessary test at the primes from 5 to 47.
+
+\sub{Two reductions of a putative minimum}
+Equal-norm columns congruent modulo 2 can be replaced by their half-sum and half-difference, reducing the index by half. Equal-norm columns proportional modulo 3 can, after signs, be replaced by $(x+y)/3,x-y$, reducing the index by a factor $2/3$. Thus both coincidences are forbidden.
+
+When $p=3$ and $a=4$, the right side of (3) is instead $H$ modulo 3, of rank one. For two top columns, independence would give rank two. Hence they are proportional. Equal norms are excluded as above, and opposite unit residues would give rank zero. For three top norms all 162, write $V$ for the matrix of their reductions. Then $VV\T$ has rank one. The rank of $V$ cannot be three, nor one since in rank one all three nonzero columns agree up to sign and their squares sum to zero. In rank two the row plane has a radical line which equals the kernel of $V$. Its isotropic generator has all three entries nonzero over $\F_3$. Adjust signs to get $x+y+z\equiv0$. Replace the triple by
+\[
+ (x+y+z)/3,\qquad x-y,\qquad (x+y-2z)/3.
+\]
+These are orthogonal, integral and have change-of-basis determinant of magnitude $2/3$, a contradiction.
+
+\sub{The binary top layer}
+At 2, (3) implies that the row space on $T$ is totally isotropic, so the reduced columns have rank at most $\lfloor |T|/2\rfloor$. If $|T|<7$, every column residue occurs an even number of times. Indeed the span has dimension at most three. In coordinates in $\F_2^3$, the seven nonzero outer products have only the relation summing all seven: the three off-diagonal entries first force the coefficients of the weight-two points to equal that of $111$, and then the diagonals force the same for all unit points. Fewer than seven terms cannot realize this relation.
+
+Consequently the terms can be paired in equal residues, always across unequal norms. No norm can occupy more than half the layer. With just two different norms the pair test at 2 must succeed. These are the tests \texttt{binary} and \texttt{binary-pairs}.
+
+\newpage
+\head{4.\quad The next binary layer and the dual test}
+Suppose the top binary layer has two columns $x,y$ of norms $n,m$ with $a\ge2$. Write $y=x+2z$ and let $J$ index valuation $a-1$. Reducing the scaled inverse identity modulo 4, dividing by 2 and reducing modulo 2 gives
+\[
+ cxx\T+xz\T+zx\T+\sum_{i\in J}u_i u_i\T=0,\qquad
+ c=(n+m)/2^{a+1}\bmod2. \tag{4}
+\]
+Indeed odd units are self-inverse modulo 4. Diagonal entries give $\sum_{i\in J}u_i=cx$ modulo 2. There are only a few tests.
+\begin{itemize}
+\item If $c=0$, one column in $J$ is impossible, as are two of equal norm. If $J$ is empty, (4) forces $z$ proportional to $x$ modulo 2. Thus $y\equiv\pm x\bmod4$ and $(n+m)/16$ must be an admissible norm.
+\item If $c=1$, $J$ cannot be empty. For one or three columns of a single norm in $J$, at least one agrees with $x$ modulo 2. Indeed project (4) modulo the line of $x$ on both sides. The projected columns have rank at most one, so an odd number of them cannot all be nonzero. The binary pair test with $x$ follows.
+\end{itemize}
+
+\sub{Testing all small groups}
+Use the classes and weights of page 2 for $b_i\ge3$. Each $t_i$ has order dividing $3^{b_i-1}$ since $3\mid Gu_i$ by the rank-one square modulo 3. For $e\le3$ enumerate the trivial group, $C_3$, $C_9$ or $C_3^2$, and $C_{27}$, $C_9\times C_3$ or $C_3^3$, as appropriate. Assign either sign representative to each class, with equal items in sorted order. Omitting weights at least 24 is safe for the following test.
+
+Accumulate all group sums and costs $\sum a_i^2 w_i<24$ over previously assigned columns. On adding a class $t$ of weight $w$, reject it if a previous sum $kt$ of cost $u$ has $u+k^2w<24$ unequal to 16 for any positive $k$. This tests a nonzero relation by appending $-k$ and covers the other sign by symmetry. Update with all signed coefficients within budget. Costs are stored after clearing a common power of 3. Thus failure for every group excludes the list. The separate recount enumerates coefficient tuples directly.
+
+\sub{A quotient when every norm is divisible by 3}
+If every norm is divisible by 3, $s/3$ represents an order-three class in $A$ by $s\T U\equiv0\bmod3$. Every integral $z\equiv\pm s\bmod3$ has $H$-norm at least 162. After the sign isometry its coordinates are constant nonzero modulo 3. Embed each factor by $(a,b)\mapsto(a,b,-a-b)$. All 81 entries remain constant nonzero modulo 3, so the 27 disjoint triples on any axis have zero sum and cost at least 6 each.
+
+In $A/\langle s/3\rangle$, the $t_i$ with $w_i<8$ occupy distinct nonzero sign pairs. A singleton or signed pair landing in the zero coset would have cost strictly below 16. An actual zero in $A$ contradicts the minimum. A nonzero multiple of $s/3$ gives, after tripling, cost below 144, also impossible. Thus at most $(3^{e-1}-1)/2$ such columns occur.
+
+\newpage
+\head{5.\quad The seven finite tests}
+The only vectors needed here have norms $16,24,36,54$. Vertices identify opposite signs, and adjacency means zero inner product for $G$. We give the exact finite assertions used by the arithmetic program, including the preliminary bound of ten on the 36-shell. Counts and algorithms appear on page 7.
+
+\sub{The neighborhood of norm 16}
+\textbf{A.} At most eight norm-36 columns can accompany a norm-16 column.
+
+\textbf{B.} In the presence of a 16 and a column of valuation one at 3, at most five 36s can occur. To justify the extra restriction, use the 3-adic diagonal coordinates of page 3. All columns apart from the 16 have weight-zero coordinate divisible by 3. Their pairings divided by 3 reduce to the dot product of their weight-one projections in $\F_3^4$. The valuation-one column projects to a nonsingular vector. The 36s therefore project to a totally isotropic space in its nonsingular three-dimensional orthogonal complement. Such a space has dimension at most one.
+
+For each 36, the functional $Gu/3\bmod3$ has support in weights zero and one. Its weight-one part is the preceding projection. Its weight-zero part is determined by orthogonality to the 16, since the latter has unit weight-zero coordinate. Thus these functionals span at most one dimension in any coordinates. Enumeration including the zero class together with each projective line gives maximum five.
+
+\textbf{C.} In the presence of a 16 and two 24s, at most eight 54s can occur. The two weight-one projections of the 24s have diagonal Gram entries $8\equiv2\bmod3$. Their plane has square determinant, leaving a nonsingular plane of square determinant, hence anisotropic over $\F_3$. All 54s project to zero. By the preceding functional argument they satisfy $9\mid Gu$ coordinatewise. Enumeration of this restricted 54-shell orthogonal to the 16 gives maximum eight, even before requiring orthogonality to the two 24s.
+
+\sub{The neighborhood of norm 24}
+\textbf{D.} At most seven 36s can accompany a 24.
+
+\textbf{E.} In the presence of a 24 and seven 36s, six further 54s are impossible. For a fixed 24, there are 78,372 seven-cliques in its 36-neighborhood. Only 720 have at least six common 54-neighbors also orthogonal to the 24. None of these neighborhoods has a six-clique.
+
+\sub{Binary rank on the 36-shell}
+\textbf{F.} Every ten-clique of 36s has binary rank at least six. If the largest 2-adic valuation is two and fewer than twelve columns have it, (3) bounds their rank by five. This excludes the ten-clique in row F.
+
+\textbf{G.} No seven-clique of 36s of binary rank at most four has seven mutually orthogonal common 54-neighbors. The two rows G have top binary valuation two on only eight columns. Hence (3) imposes this rank bound on the 36s. The frame on page 1 instead has ten top columns at 2, and only six 54s.
+
+\newpage
+\head{6.\quad Exhaustion and verification}
+\sub{Counting the arithmetic cases}
+Each line below starts with all reachable layer types after $e$ steps. Lists satisfy the strict determinant bound, the block signs and the norm restrictions. The local tests include the preliminary 36-shell maximum. The quotient and short-relation columns count successive exclusions, applied only through $e=3$.
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$e$&Types&Lists&After local tests&Quotient&Short relations&Left\\
+\midrule
+0&1&10,143&499&0&499&0\\
+1&11&13,798&366&66&299&1\\
+2&66&5,005&193&52&139&2\\
+3&277&1,899&62&15&42&5\\
+4&915&351&4&0&0&4\\
+5&2,547&15&1&0&0&1\\
+6&6,253&6&0&0&0&0\\
+\midrule
+& &31,217&1,125&133&979&13\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Completeness of the geometric computation}
+For a squared cutoff $R$, the recursion on page 2 gives $q(x)+q(y)+q(x+y)\ge3q(x)/2$ by completing the square. Both child balls of cutoff $\lfloor2R/3\rfloor$ therefore suffice. The program builds the ball at 54 over the integers and keeps the positive lexicographic sign. The four shells have $81,324,4{,}140,71{,}520$ vertices.
+
+The two adjacent swaps of $(a,b,-a-b)$ on each axis and the three adjacent tensor swaps preserve the form. Their orbits on the 16- and 24-shells are transitive, so the tests there use one root each. For the 36-shell take connected components on unordered edges under the same generators. There are 98 edge orbits, covering 1,696,626 edges. Recursively append a member of the remaining list and retain only adjacent members earlier in that list. Each subset extending the fixed edge is counted exactly once. For each seven-clique of rank at most four encountered this way, test its common 54-neighborhood. All assertions are invariant under the generators, including binary rank since the maps are unimodular.
+
+There are 1,890 such rank tests leading to neighborhood searches across these representatives, allowing repetitions. No path reaches length eleven. Weighting the ten-clique counts by edge orbit size and dividing by $\binom{10}{2}$ gives 6,578,496. There is no heuristic cutoff, numerical relaxation or inference from a timed-out subprocess.
+
+\textbf{Conclusion.} Every strictly smaller minimum would appear in the list on page 8. Each row violates one of A--G. The integral frame on page 1 supplies equality. \End
+
+\newpage
+\head{7.\quad The complete final list}
+Superscripts denote multiplicities of squared norms. Each letter names the excluding test on page 6. The repeated index values represent different multisets.
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}rrll@{}}
+\toprule
+$e$ & Index & Norm multiset & Test\\
+\midrule
+1&1,572,864&$16,\,24,\,36^{7},\,48,\,72,\,108^{4},\,324$&B\\
+2&1,179,648&$16,\,36^{10},\,54^{3},\,216,\,1296$&A\\
+2&1,179,648&$16,\,36^{10},\,54^{2},\,108,\,324,\,432$&A\\
+3&1,105,920&$36^{10},\,54^{4},\,90,\,810$&F\\
+3&1,769,472&$16,\,24,\,36^{6},\,54^{6},\,216,\,1296$&B\\
+3&1,769,472&$16,\,36^{6},\,48,\,54^{6},\,108,\,1296$&B\\
+3&1,769,472&$24,\,36^{8},\,54^{3},\,72,\,108,\,216,\,324$&D\\
+3&1,769,472&$24,\,36^{8},\,54^{2},\,72,\,108^{3},\,324$&D\\
+4&1,327,104&$16,\,24^{2},\,36^{2},\,54^{10},\,1296$&C\\
+4&1,327,104&$16,\,24^{2},\,36,\,54^{10},\,144,\,324$&C\\
+4&1,327,104&$24,\,36^{7},\,54^{6},\,216,\,324$&E\\
+4&1,658,880&$36^{7},\,54^{7},\,60,\,810$&G\\
+5&995,328&$36^{7},\,54^{8},\,324$&G\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Audit of the former endpoint}
+The earlier $442{,}368$ argument also passes a direct review. In its case $e=2$, the low product $C<9$ forces all low layers to have their cheapest entries, except possibly two 30s. Indeed the upper-layer product is 4 or 8. In the latter case no other cost can exceed one and 8 is not a square. In the former case the only nontrivial lower factors below $9/4$ are $5/4,7/4,2,17/8$, allowing just $(5/4)^2$ as a nontrivial square product. Thus the valuation-one layer has square unit determinant when its rank is even, and the valuation-two layer always does.
+
+At least three 54s occur. If all have $9\mid Gu$, any three residues $Gu/9$ are independent, since a signed dependence would give an $H$-norm of $6,12$ or 18 after division by 3. They lie in the kernel of $U\T$ modulo 3, of dimension at most two. Thus some 54 has $9\not\mid Gu$, forcing elementary divisors of $U$ with a single nonunit of valuation two by $U^{-\mathsf T}\mathbf e_i=Gu/54$.
+
+With a unit column, the nonunit reductions span dimension 14. Their projection to weight one has dimension at least three, with a nonzero radical vector from that 54 by the argument in B. Without a unit column the rank-15 image is the entire weight-zero coordinate hyperplane. Replace the weight-zero basis vector by three times itself. The new blocks have ranks $4,7,4,1$ starting at valuation one. The index now has valuation one and the projection onto the first block is onto. Removing its four orthogonal unit directions leaves dimension 11, projecting to dimension at least six in the 7-space. The offending 54 projects to a nonzero radical vector there since its old weight-zero coordinate was divisible by three exactly once.
+
+In either case the projected hyperplane has a one-dimensional radical. Splitting off a hyperbolic plane leaves a quotient of nonsquare determinant and rank two or five respectively, contradicting the layer determinants above. Page 2 gives a shorter independent proof.
+
+{\footnotesize\color{ink}Starting points in Jason1649/Math \quad
+\href{https://github.com/Jason1649/Math/commit/56733d0ff34b499136a9a119ee0a3654165935fb}{Paper 18 (56733d0ff)} \quad
+\href{https://github.com/Jason1649/Math/commit/36c7cd59c0045d5424f0081a9d1d4e8dc79fca02}{Edition review (36c7cd59c)}.}
+\end{document}

@@ -3,7 +3,7 @@ fa75dbed7547bcf07a36fcd63bea43b4ae760245b2d76faff4dff589da3e013f  ./.gitignore
 ae701c1eb4014460f3ed0364d832a6aeb467274528d86e982e5d82dbcbed1db5  ./CHANGES.md
 12e5dc97c9ae40cb4fe9cbacd70b20f765d546990e612720f75ad73a53f4f80a  ./CITATION.cff
 bb7d48e18913bed2135b322c23d8a012304ff4dbfb4e268cb1e141bb3710fe48  ./LICENSE
-6e89343c8f25d60ee8ad64cc774669fa74ef41a76d9b5c20254c3d0daa3a2fe4  ./README.md
+9045cd95064eeec8c16888b6aed738e39ba841c68acce78fed6b223674a16f01  ./README.md
 2126bddae51ad3815171651ecb92d1162692e9c44d80263044a8f6a36abe416d  ./papers/tensor-orthogonalization-entropy/PROOF-AUDIT.md
 a385e24649b2cbedaef1ae8edde74fe97bb9fe3e39e55ef9f823519c82910d0c  ./papers/tensor-orthogonalization-entropy/Tensor-Orthogonalization-Entropy-of-Euclidean-Lattices.pdf
 ace02e5b2d4828ce8f2bd446098b4b6ea51d6e348690b2fd2c6cfa0b2929016f  ./papers/tensor-orthogonalization-entropy/Tensor-Orthogonalization-Entropy-of-Euclidean-Lattices.tex

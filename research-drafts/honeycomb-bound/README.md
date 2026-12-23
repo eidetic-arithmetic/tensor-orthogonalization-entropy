@@ -1,5 +1,7 @@
 # Tensor Orthogonalization Entropy of Euclidean Lattices
 
+**Later result:** The fourth-power index is determined in the separately published [exact-index research draft](../honeycomb-exact/README.md). The archived entropy-bound edition below is unchanged as a mathematical text; its earlier open-question statement reflects its own date.
+
 **Research draft — December 23, 2026.** Revised honeycomb bound; the previously published edition remains unchanged. The new statements have written proofs and exact arithmetic checks, not a complete Lean formalization. External comparison is pending.
 
 A self-contained paper introducing the *tensor orthogonalization entropy* $h_{\otimes}(\Lambda)$ of a Euclidean lattice—the asymptotic per-dimension cost of carving a rectangular (orthogonal) sublattice out of tensor powers $\Lambda^{\otimes m}$—and establishing exact Shannon-rate evaluations on frame and Construction-A lattices, a catalytic phase transition under orthogonal sums, rank-two zero-entropy rigidity via diagonal peeling, and exact indices for tensor powers of the honeycomb lattice $A_2$.

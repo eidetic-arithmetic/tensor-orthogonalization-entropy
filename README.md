@@ -8,6 +8,9 @@ Jason Gray. Assisted by OpenAI Astra and Anthropic Claude.
 
 ## Research drafts
 
+- [Exact fourth-power honeycomb index](research-drafts/honeycomb-exact/README.md): the computer-assisted equality $\mathcal I(A_2^{\otimes4})=1,990,656$ with a complete reproducible certificate, independently replayed.
+- [Code lattices and auxiliary forms](research-drafts/code-lattices-and-auxiliary-forms/README.md): staged companion on auxiliary lattices and exact adaptive binary-code recovery, with selected Lean proofs and finite checks.
+
 - [Honeycomb entropy bound — research draft (23 December 2026)](research-drafts/honeycomb-bound/README.md). The revised Section 7 obtains the stricter upper bound $(3+2\log_2 3)/20<0.30850$ bits per dimension, an explicit index-72 partial frame and fifth-power witness, and a fourth-power lower bound of $2^{16}$. This draft supplies written proofs and exact Python checks; it is not fully formalized in Lean. The original published paper is unchanged.
 
 ## The results
