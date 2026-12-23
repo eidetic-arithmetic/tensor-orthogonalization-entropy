@@ -6,6 +6,10 @@ Jason Gray. Assisted by OpenAI Astra and Anthropic Claude.
 
 [Read the paper (PDF)](papers/tensor-orthogonalization-entropy/Tensor-Orthogonalization-Entropy-of-Euclidean-Lattices.pdf) · [LaTeX source](papers/tensor-orthogonalization-entropy/Tensor-Orthogonalization-Entropy-of-Euclidean-Lattices.tex) · [Proof audit](papers/tensor-orthogonalization-entropy/PROOF-AUDIT.md) · [Verification script](papers/tensor-orthogonalization-entropy/checks/verify.py)
 
+## Research drafts
+
+- [Honeycomb entropy bound — research draft (23 December 2026)](research-drafts/honeycomb-bound/README.md). The revised Section 7 obtains the stricter upper bound $(3+2\log_2 3)/20<0.30850$ bits per dimension, an explicit index-72 partial frame and fifth-power witness, and a fourth-power lower bound of $2^{16}$. This draft supplies written proofs and exact Python checks; it is not fully formalized in Lean. The original published paper is unchanged.
+
 ## The results
 
 Let $\Lambda$ be a positive-definite Euclidean lattice of rank $r \ge 1$, and let $\mathcal{I}(\Lambda)$ be the minimum index $[\Lambda : W]$ of a full-rank orthogonal sublattice $W \subseteq \Lambda$. By submultiplicativity under $\otimes$, the *tensor orthogonalization entropy*

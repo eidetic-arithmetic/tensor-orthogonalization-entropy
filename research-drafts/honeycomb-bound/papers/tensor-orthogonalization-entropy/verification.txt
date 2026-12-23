@@ -1,0 +1,83 @@
+PASS  det(A2^(x)1) = 3^(1*2^0)
+PASS  det(A2^(x)2) = 3^(2*2^1)
+PASS  det(A2^(x)3) = 3^(3*2^2)
+PASS  det(A2^(x)4) = 3^(4*2^3)
+PASS  Phi_2 is an isometry A2^(x)2 -> A2^(+)2
+PASS  [A2^(+)2 : Phi_2(A2^(x)2)] = 3^1
+PASS  Phi_3 is an isometry A2^(x)3 -> A2^(+)4
+PASS  [A2^(+)4 : Phi_3(A2^(x)3)] = 3^4
+PASS  Phi_4 is an isometry A2^(x)4 -> A2^(+)8
+PASS  [A2^(+)8 : Phi_4(A2^(x)4)] = 3^12
+PASS  Q^T diag(2,6) Q = 4*A2
+PASS  U2 orthogonalizes A2^(x)2 with norms (4,36,6,6)
+PASS  |det U2| = 8
+PASS  U3 orthogonalizes A2^(x)3 with norms (18,18,18,18,12,18,36,54)
+PASS  |det U3| = 288
+PASS  U4 orthogonalizes A2^(x)4 with norms (36^4,72^2,16,1296,54^8)
+PASS  |det U4| = 2^15 * 3^4
+PASS  A2 window endpoints
+PASS  A2^(x)2: no three mutually orthogonal norm-6 vectors
+PASS  A2^(x)2: minimum norm 4 (box search, |x_i| <= 2)
+PASS  A2^(x)3: no admissible norm multiset at index 16
+PASS  A2^(x)3: no admissible norm multiset at index 32
+PASS  A2^(x)3: no admissible norm multiset at index 48
+PASS  A2^(x)3: admissible norm multisets exist at index 64 (arithmetic alone stops at 64)
+      index-64 admissible multisets: [(8, 12, 12, 18, 18, 18, 18, 18), (12, 12, 12, 12, 18, 18, 18, 18)]
+PASS  A2^(x)3: 2*77607 vectors of norm <= 72, minimum norm 8, no norm = 4 (mod 6)
+PASS  |Aut(A2)| = 12 and all generators preserve A2^(x)3
+      admissible norm multisets with index < 288: 168
+PASS  A2^(x)3: no admissible norm multiset with index < 288 is realizable
+PASS  A2^(x)3: the search does find bases of index 288 (sanity check)
+PASS  U_2^T (P_1 + [1]) U_2 = 2 I, det = 2
+PASS  U_3^T (P_2 + [1]) U_3 = 3 I, det = 3
+PASS  U_4^T (P_3 + [1]) U_4 = 4 I, det = 4
+PASS  U_5^T (P_4 + [1]) U_5 = 5 I, det = 5
+PASS  U_6^T (P_5 + [1]) U_6 = 6 I, det = 6
+PASS  U_7^T (P_6 + [1]) U_7 = 7 I, det = 7
+PASS  U_8^T (P_7 + [1]) U_8 = 8 I, det = 8
+PASS  U_9^T (P_8 + [1]) U_9 = 9 I, det = 9
+PASS  U_10^T (P_9 + [1]) U_10 = 10 I, det = 10
+PASS  U_11^T (P_10 + [1]) U_11 = 11 I, det = 11
+PASS  U_12^T (P_11 + [1]) U_12 = 12 I, det = 12
+PASS  U_13^T (P_12 + [1]) U_13 = 13 I, det = 13
+PASS  H_1: U_p^T (H+H) U_p = diag(S,S,KS,KS), det U_p = S_p = 13
+PASS  H_2: U_p^T (H+H) U_p = diag(S,S,KS,KS), det U_p = S_p = 29
+PASS  H_3: U_p^T (H+H) U_p = diag(S,S,KS,KS), det U_p = S_p = 53
+PASS  H_40: U_p^T (H+H) U_p = diag(S,S,KS,KS), det U_p = S_p = 6565
+PASS  H_p identities: H(u)H(v) = K X^2 + S Y^2, Y+dot = 2KA, X-(2p+1)dot = -SB, Lagrange
+      exact I(H_p), p=1..15: {1: 5, 2: 12, 3: 23, 4: 13, 5: 57, 6: 80, 7: 77, 8: 138, 9: 27, 10: 76, 11: 73, 12: 302, 13: 245, 14: 408, 15: 467}
+PASS  I(H_p)^2 >= 2 S_p - 1 > S_p for p = 1..15 (exact search)
+PASS  I(H_15) = 467
+PASS  binary tensor identity a q(x) + 2b<x,y> + c q(y) = (a-b)q(x) + (c-b)q(y) + b q(x+y)
+
+ALL CHECKS PASSED
+
+== checks/verify_renewal.py ==
+PASS  rho preserves the A2 form
+PASS  rho v1 and rho v2 are the vectors printed in the paper
+PASS  Gram of (v1, rho v1, v2, rho v2, w1..w4) = 6 G + 9 G + 18 I_4, G the Gram matrix of A2
+PASS  |det| of the coefficient matrix = 72 = 2^3 3^2
+PASS  determinants: det(6 G) det(9 G) 18^4 = 72^2 det(A2^(x)3)
+PASS  rank count  sum r^{j_i} = r^k
+PASS  renewal denominator 3*2^3 - 2*(1*2) = 20 and 72 = 2^3 3^2
+PASS  (3 + 2 log2 3)/20 < 0.30850
+PASS  (15 + 4 log2 3)/64 < 0.33344
+PASS  (2 - log2 3)/4 > 0.10375
+      h(A2) <= 0.308496   (complete frame at m = 4: (15 + 4 log2 3)/64 = 0.333435)
+PASS  A2^(x)5: the 32 assembled vectors are pairwise orthogonal
+PASS  A2^(x)5: |det| = 2^34 3^12 = 72^4 * 288^2 * 8^4
+      norms: [72, 72, 72, 72, 72, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 108, 162, 162, 162, 162, 162, 216, 324, 324, 486, 648, 648, 648, 648]
+      log2 I(A2^(x)5)/(5*32) <= 0.331372
+PASS  log2(2^34 3^12)/160 < 0.33138
+PASS  this is below the m = 4 value: (2^34 3^12)^2 < (2^15 3^4)^5
+PASS  recursion at m = 5 gives the explicit witness index
+PASS  recursion: the bound at m = 6 is below 0.32479
+PASS  recursion: the bound at m = 12 lies between 0.31720 and 0.31721
+PASS  A2^(x)2: smallest norms are 4 then 6 (= 3*2^1)
+PASS  n (2/3)^{v3(n)} >= 16 for all even n in {16} u [24, 2*10^5)
+PASS  algebra: 3^32 (2/3)^32 = 2^32
+PASS  no admissible norm pattern for any Delta = 256k < 2^16
+PASS  Delta = 2^16 is arithmetically admissible (36^16)
+      2^16 = 65536 <= I(A2^(x)4) <= 2^15 3^4 = 2654208
+
+ALL CHECKS PASSED
